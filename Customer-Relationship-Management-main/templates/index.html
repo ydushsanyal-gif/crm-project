@@ -1,0 +1,2673 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizCRM — Smart Local Business Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ─── RESET & ROOT ─────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--bg2:#18181b;--bg3:#27272a;--bg4:#3f3f46;
+  --card:rgba(24, 24, 27, 0.6);--card2:#27272a;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+  --accent:#6366f1;--accent2:#818cf8;--accent-glow:rgba(99, 102, 241, 0.3);
+  --green:#10b981;--red:#f43f5e;--orange:#f59e0b;--blue:#3b82f6;
+  --cyan:#06b6d4;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 8px 32px 0 rgba(0,0,0,.3);
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+  --font-head:'Plus Jakarta Sans',sans-serif;--font-body:'Inter',sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f8fafc;--bg2:#f1f5f9;--bg3:#e2e8f0;--bg4:#cbd5e1;
+  --card:rgba(255, 255, 255, 0.8);--card2:#f8fafc;
+  --border:rgba(0,0,0,0.06);--border2:rgba(0,0,0,0.1);
+  --text:#0f172a;--text2:#64748b;--text3:#94a3b8;
+  --accent:#4f46e5;--accent2:#6366f1;--accent-glow:rgba(79, 70, 229, 0.2);
+  --shadow:0 8px 32px -4px rgba(0,0,0,.1);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+  background-image: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08), transparent 25%), radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08), transparent 25%);
+}
+
+/* ─── SCROLLBAR ──────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ─── SIDEBAR ──────────────────────────────────── */
+#sidebar{
+  width:260px;height:100vh;background:var(--card);
+  backdrop-filter: blur(16px);-webkit-backdrop-filter: blur(16px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;left:0;top:0;z-index:100;
+  transition:transform var(--transition),background var(--transition);
+}
+.sidebar-logo{
+  display:flex;align-items:center;gap:12px;
+  padding:28px 24px 20px;border-bottom:1px solid var(--border);
+  font-family:var(--font-head);font-weight:800;font-size:1.25rem;letter-spacing:-.5px;
+}
+.logo-icon{
+  width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--cyan));
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;box-shadow:0 8px 16px var(--accent-glow);
+}
+.sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;min-height:0}
+.nav-section{font-size:.67rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text3);padding:12px 20px 6px;margin-top:8px}
+.nav-item{
+  display:flex;align-items:center;gap:16px;
+  padding:14px 24px;margin:2px 12px;border-radius:12px;
+  cursor:pointer;font-size:1rem;font-weight:600;
+  color:var(--text2);transition:all var(--transition);position:relative;
+}
+.nav-item:hover{background:rgba(255,255,255,0.03);color:var(--text);transform:translateX(4px)}
+.nav-item.active{background:linear-gradient(135deg,var(--accent-glow),transparent);
+  color:var(--accent2);border:1px solid rgba(99, 102, 241, 0.15);box-shadow:0 8px 24px rgba(0,0,0,0.1)}
+.nav-item .nav-icon{font-size:1.2rem;width:24px;text-align:center}
+.nav-badge{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:99px;min-width:24px;text-align:center;box-shadow:0 2px 10px rgba(244,63,94,.4)
+}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border);flex-shrink:0}
+.user-card{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:10px;background:var(--bg3);cursor:pointer;
+}
+.user-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0;
+}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:.82rem;font-weight:600;truncate:ellipsis;white-space:nowrap;overflow:hidden}
+.user-role{font-size:.7rem;color:var(--text3)}
+
+/* ─── MAIN LAYOUT ─────────────────────────────── */
+#main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin var(--transition)}
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 36px;
+  background:var(--card);backdrop-filter: blur(16px);-webkit-backdrop-filter: blur(16px);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+  transition:background var(--transition);
+}
+.topbar-title{font-family:var(--font-head);font-weight:800;font-size:1.25rem;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:8px 14px;font-size:.85rem;color:var(--text2);cursor:text;
+  transition:all var(--transition);min-width:200px;
+}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:.85rem;width:100%;min-width:140px}
+.btn-icon{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:var(--text2);transition:all var(--transition);position:relative;
+}
+.btn-icon:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.notif-dot{
+  position:absolute;top:6px;right:6px;width:7px;height:7px;
+  background:var(--red);border-radius:50%;border:2px solid var(--card);
+}
+.theme-toggle{cursor:pointer}
+.content{padding:36px;flex:1;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── SECTIONS ───────────────────────────────── */
+.section{display:none}
+.section.active{display:block; animation: fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ─── CARDS ──────────────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-bottom:32px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
+  padding:24px;position:relative;overflow:hidden;cursor:default;
+  transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--border2)}
+.stat-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  background:linear-gradient(135deg,var(--accent-glow),transparent);
+  transition:opacity var(--transition);
+}
+.stat-card:hover::before{opacity:1}
+.stat-icon{font-size:2rem;margin-bottom:16px;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.1))}
+.stat-val{font-family:var(--font-head);font-size:2.2rem;font-weight:800;line-height:1;letter-spacing:-1px}
+.stat-label{font-size:.85rem;color:var(--text2);margin-top:6px;font-weight:500}
+.stat-change{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.73rem;font-weight:600;margin-top:12px;
+  padding:4px 10px;border-radius:99px;
+}
+.stat-change.up{background:rgba(16,185,129,.15);color:var(--green)}
+.stat-change.down{background:rgba(244,63,94,.15);color:var(--red)}
+.stat-card.accent-blue .stat-val{color:var(--blue)}
+.stat-card.accent-green .stat-val{color:var(--green)}
+.stat-card.accent-orange .stat-val{color:var(--orange)}
+.stat-card.accent-purple .stat-val{color:var(--accent2)}
+.stat-card.accent-cyan .stat-val{color:var(--cyan)}
+
+/* ─── CHART SECTION ──────────────────────────── */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:32px}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
+.chart-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
+  padding:24px;transition:background var(--transition);
+}
+.chart-card h3{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.chart-wrap{position:relative;height:220px}
+
+/* ─── TABLES ─────────────────────────────────── */
+.table-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
+  padding:24px;margin-bottom:24px;transition:background var(--transition);
+}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.table-header h3{font-family:var(--font-head);font-size:1.05rem;font-weight:700}
+.table-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;border-radius:10px;font-size:.85rem;font-weight:600;
+  cursor:pointer;border:none;font-family:var(--font-body);transition:all var(--transition);
+}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 12px var(--accent-glow)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 16px var(--accent-glow)}
+.btn-secondary{background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);border-color:var(--border2)}
+.btn-sm{padding:6px 12px;font-size:.78rem;border-radius:8px;}
+.btn-danger{background:rgba(244,63,94,.15);color:var(--red);border:1px solid rgba(244,63,94,.2)}
+.btn-danger:hover{background:rgba(244,63,94,.25)}
+.btn-success{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.btn-success:hover{background:rgba(16,185,129,.25)}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{
+  text-align:left;padding:12px 16px;
+  font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--text3);border-bottom:1px solid var(--border);
+}
+tbody tr{transition:background var(--transition);border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.02)}
+tbody td{padding:14px 16px;color:var(--text)}
+.badge{
+  display:inline-block;padding:4px 10px;border-radius:99px;
+  font-size:.72rem;font-weight:600;
+}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-red{background:rgba(244,63,94,.15);color:var(--red)}
+.badge-orange{background:rgba(245,158,11,.15);color:var(--orange)}
+.badge-blue{background:rgba(59,130,246,.15);color:var(--blue)}
+.badge-purple{background:rgba(99,102,241,.15);color:var(--accent2)}
+
+/* ─── PRODUCT CARDS ──────────────────────────── */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-bottom:24px}
+.product-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
+  overflow:hidden;cursor:pointer;display:flex;flex-direction:column;
+  transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);
+}
+.product-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--border2)}
+.product-img{
+  height:160px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;position:relative;overflow:hidden;
+}
+.product-img img{width:100%;height:100%;object-fit:cover;transition:transform var(--transition)}
+.product-card:hover .product-img img{transform:scale(1.05)}
+.product-badge{
+  position:absolute;top:10px;right:10px;
+  background:var(--red);color:#fff;font-size:.7rem;font-weight:700;
+  padding:4px 10px;border-radius:99px;box-shadow:0 2px 10px rgba(244,63,94,.4)
+}
+.product-info{padding:18px;flex:1;display:flex;flex-direction:column}
+.product-name{font-weight:600;font-size:1rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-head)}
+.product-price{color:var(--accent2);font-family:var(--font-head);font-weight:800;font-size:1.1rem}
+.product-stock{font-size:.8rem;color:var(--text2);margin-top:6px}
+.stock-bar{height:6px;background:rgba(255,255,255,0.06);border-radius:99px;margin-top:8px;overflow:hidden}
+.stock-fill{height:100%;border-radius:99px;background:var(--green);transition:width .6s ease}
+.stock-fill.low{background:var(--red)}
+.stock-fill.mid{background:var(--orange)}
+
+/* ─── MODALS & FORMS ─────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity var(--transition);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--card);border:1px solid rgba(255,255,255,0.1);border-radius:24px;
+  width:100%;max-width:540px;max-height:90vh;overflow-y:auto;
+  transform:translateY(40px) scale(.95);transition:transform var(--transition);
+  box-shadow:0 24px 64px rgba(0,0,0,0.4);
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:24px 32px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-family:var(--font-head);font-size:1.2rem;font-weight:800}
+.modal-close{background:rgba(255,255,255,0.05);border:none;cursor:pointer;font-size:1.4rem;color:var(--text2);padding:6px 12px;border-radius:10px;transition:all var(--transition)}
+.modal-close:hover{background:rgba(255,255,255,0.1);color:var(--text);transform:scale(1.05)}
+.modal-body{padding:32px;font-size:0.95rem;}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:.9rem;font-weight:600;margin-bottom:8px;color:var(--text2)}
+.form-control{
+  width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:12px;
+  padding:14px 18px;color:var(--text);font-family:var(--font-body);font-size:.95rem;
+  transition:border-color var(--transition),box-shadow var(--transition),background var(--transition);outline:none;
+}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow);background:rgba(0,0,0,0.4)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border)}
+
+/* ─── AI INSIGHTS ──────────────────────────────── */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-bottom:32px}
+.insight-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
+  padding:28px;position:relative;overflow:hidden;
+  transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition);
+}
+.insight-card:hover{transform:translateY(-6px);border-color:var(--border2);box-shadow:var(--shadow)}
+.insight-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--cyan));
+}
+.insight-icon{font-size:2.2rem;margin-bottom:16px;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.15))}
+.insight-title{font-family:var(--font-head);font-size:1.15rem;font-weight:700;margin-bottom:10px}
+.insight-text{font-size:.9rem;color:var(--text2);line-height:1.7}
+.insight-meta{
+  margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.05);
+  font-size:.78rem;color:var(--text3);display:flex;align-items:center;gap:8px;font-weight:500;
+}
+
+/* ─── CHATBOT ──────────────────────────────────── */
+#chat-fab{
+  position:fixed;bottom:28px;right:28px;z-index:300;
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  border:none;cursor:pointer;font-size:1.4rem;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 24px var(--accent-glow);
+  transition:transform var(--transition),box-shadow var(--transition);
+  animation:pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 4px 24px var(--accent-glow)}50%{box-shadow:0 4px 36px rgba(108,99,255,.5)}}
+#chat-fab:hover{transform:scale(1.1);animation:none}
+
+#chat-window{
+  position:fixed;bottom:94px;right:28px;z-index:300;
+  width:340px;max-height:480px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;flex-direction:column;
+  transform:scale(.9) translateY(20px);transform-origin:bottom right;
+  opacity:0;pointer-events:none;transition:all var(--transition);
+  box-shadow:0 8px 40px rgba(0,0,0,.4);
+}
+#chat-window.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.chat-header{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+}
+.chat-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+}
+.chat-header-info .chat-name{font-size:.85rem;font-weight:700}
+.chat-header-info .chat-status{font-size:.7rem;color:var(--green)}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;max-height:280px}
+.chat-msg{max-width:85%;font-size:.82rem;line-height:1.5}
+.chat-msg.bot{align-self:flex-start}
+.chat-msg.user{align-self:flex-end}
+.msg-bubble{
+  padding:9px 13px;border-radius:14px;
+  transition:background var(--transition);
+}
+.chat-msg.bot .msg-bubble{background:var(--bg3);border-radius:4px 14px 14px 14px;color:var(--text)}
+.chat-msg.user .msg-bubble{background:var(--accent);color:#fff;border-radius:14px 14px 4px 14px}
+.chat-msg.bot .msg-time,.chat-msg.user .msg-time{font-size:.65rem;color:var(--text3);margin-top:3px}
+.chat-msg.user .msg-time{text-align:right}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--border)}
+.chip{
+  background:var(--bg3);border:1px solid var(--border);border-radius:99px;
+  padding:5px 11px;font-size:.72rem;font-weight:500;cursor:pointer;color:var(--text2);
+  transition:all var(--transition);white-space:nowrap;
+}
+.chip:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chat-input-row{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border)}
+.chat-input{
+  flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:99px;
+  padding:8px 14px;font-size:.82rem;color:var(--text);outline:none;font-family:var(--font-body);
+}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send{
+  width:34px;height:34px;border-radius:50%;background:var(--accent);border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;
+  transition:transform var(--transition);flex-shrink:0;
+}
+.chat-send:hover{transform:scale(1.1)}
+.typing-dots{display:flex;gap:4px;padding:4px 2px}
+.typing-dots span{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:dot .8s ease-in-out infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ─── NOTIFICATIONS ──────────────────────────── */
+#notif-panel{
+  position:fixed;top:62px;right:16px;z-index:150;
+  width:320px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  transform:translateY(-10px);opacity:0;pointer-events:none;
+  transition:all var(--transition);max-height:420px;overflow-y:auto;
+}
+#notif-panel.open{transform:translateY(0);opacity:1;pointer-events:all}
+.notif-header{padding:14px 16px;border-bottom:1px solid var(--border);font-family:var(--font-head);font-size:.9rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.notif-item{
+  display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background var(--transition);
+}
+.notif-item:hover{background:var(--bg2)}
+.notif-item:last-child{border-bottom:none}
+.notif-dot2{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-text{font-size:.82rem;line-height:1.4}
+.notif-time{font-size:.7rem;color:var(--text3);margin-top:3px}
+
+/* ─── LOYALTY BAR ─────────────────────────────── */
+.loyalty-bar{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-top:6px}
+.loyalty-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--cyan))}
+
+/* ─── SEARCH RESULT HIGHLIGHT ─────────────────── */
+mark{background:rgba(108,99,255,.25);color:var(--accent2);border-radius:3px;padding:0 2px}
+
+/* ─── FILTERS ─────────────────────────────────── */
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+select.form-control{cursor:pointer}
+
+/* ─── LOADING SPINNER ─────────────────────────── */
+.spinner{
+  width:32px;height:32px;border:3px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin .7s linear infinite;margin:40px auto;display:block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── EMPTY STATE ──────────────────────────────── */
+.empty-state{
+  text-align:center;padding:60px 20px;color:var(--text2);
+}
+.empty-state .empty-icon{font-size:3.5rem;margin-bottom:16px;opacity:.5}
+.empty-state p{font-size:.9rem}
+
+/* ─── TOAST ───────────────────────────────────── */
+#toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--card2);border:1px solid var(--border2);border-radius:10px;
+  padding:12px 20px;font-size:.85rem;display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 32px rgba(0,0,0,.3);color:var(--text);
+  animation:toastIn .3s ease both;pointer-events:all;white-space:nowrap;
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--accent)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── CUSTOMER CARD ──────────────────────────── */
+.customer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:24px}
+.customer-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
+  padding:24px;transition:all var(--transition);cursor:pointer;
+}
+.customer-card:hover{transform:translateY(-6px);border-color:var(--border2);box-shadow:var(--shadow)}
+.customer-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.cust-avatar{
+  width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:1.1rem;color:#fff;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.2)
+}
+.cust-name{font-weight:700;font-size:1.05rem;font-family:var(--font-head)}
+.cust-email{font-size:.8rem;color:var(--text2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cust-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.85rem;background:rgba(255,255,255,0.02);padding:12px;border-radius:10px}
+.cust-stat-val{font-family:var(--font-head);font-weight:800;font-size:1.1rem}
+.cust-stat-label{color:var(--text3);font-size:.75rem;margin-top:2px}
+
+/* ─── RESPONSIVE ──────────────────────────────── */
+#sidebar-toggle{display:none;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text2);padding:4px}
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  #sidebar-toggle{display:block}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  #chat-window{width:calc(100vw - 40px);right:20px}
+  .topbar .search-box{display:none}
+  .modal{max-width:calc(100vw - 32px)}
+  .modal-body{padding:20px}
+  .modal-header{padding:16px 20px}
+  .table-card>div:not(.table-header){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:520px}
+  .page-title{font-size:1.5rem}
+}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr}
+  .topbar{padding:12px 16px}
+  .content{padding:16px}
+  .topbar-title{font-size:1rem}
+  .page-title{font-size:1.25rem}
+  .page-header{margin-bottom:20px}
+  .customer-grid{grid-template-columns:1fr}
+  .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+
+/* ─── SECTION PAGE HEADER ─────────────────────── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+.page-title{font-family:var(--font-head);font-size:2rem;font-weight:800;letter-spacing:-0.5px}
+.page-title span{background:linear-gradient(90deg,var(--accent),var(--cyan));-webkit-background-clip:text;color:transparent;}
+.page-subtitle{font-size:.95rem;color:var(--text2);margin-top:6px;font-weight:500}
+
+/* ─── SALE FORM SPECIAL ───────────────────────── */
+.sale-item-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.sale-item-row .form-control{flex:1}
+
+/* ─── REVENUE SUMMARY ─────────────────────────── */
+.rev-stat{text-align:center;padding:12px}
+.rev-stat-val{font-family:var(--font-head);font-size:1.4rem;font-weight:800}
+.rev-stat-label{font-size:.75rem;color:var(--text2);margin-top:4px}
+
+/* ─── SIDEBAR OVERLAY ─────────────────────────── */
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90}
+@media(max-width:768px){#sidebar-overlay.active{display:block}}
+/* Premium UI override */
+:root{
+  --bg:#07111f;
+  --bg2:#0c1728;
+  --bg3:#122039;
+  --bg4:#1b3155;
+  --card:rgba(10, 23, 44, 0.7);
+  --card2:rgba(13, 30, 53, 0.96);
+  --border:rgba(148, 163, 184, 0.18);
+  --border2:rgba(191, 219, 254, 0.35);
+  --text:#eff6ff;
+  --text2:#bfd2eb;
+  --text3:#7f94b3;
+  --accent:#3b82f6;
+  --accent2:#60a5fa;
+  --accent-glow:rgba(59,130,246,.28);
+  --green:#34d399;
+  --red:#fb7185;
+  --orange:#fbbf24;
+  --blue:#60a5fa;
+  --cyan:#22d3ee;
+  --radius:22px;
+  --radius-sm:14px;
+  --shadow:0 30px 80px rgba(8,15,30,.38);
+  --font-head:'Sora',sans-serif;
+  --font-body:'Manrope',sans-serif;
+}
+[data-theme="light"]{
+  --bg:#eef5ff;
+  --bg2:#f8fbff;
+  --bg3:#dce8f8;
+  --bg4:#c2d6ee;
+  --card:rgba(255,255,255,.72);
+  --card2:rgba(255,255,255,.92);
+  --border:rgba(71, 85, 105, 0.12);
+  --border2:rgba(59, 130, 246, 0.2);
+  --text:#10233f;
+  --text2:#4e6483;
+  --text3:#7d91ad;
+  --accent:#2563eb;
+  --accent2:#1d4ed8;
+  --accent-glow:rgba(37,99,235,.16);
+  --shadow:0 28px 60px rgba(112,144,176,.18);
+}
+body{
+  background:
+    radial-gradient(circle at 12% 20%, rgba(59,130,246,.2), transparent 24%),
+    radial-gradient(circle at 84% 14%, rgba(125,211,252,.2), transparent 20%),
+    linear-gradient(160deg, rgba(8,14,27,.96), rgba(11,20,34,.9) 42%, rgba(7,17,31,1) 100%);
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(circle at 12% 20%, rgba(59,130,246,.14), transparent 24%),
+    radial-gradient(circle at 84% 14%, rgba(125,211,252,.18), transparent 20%),
+    linear-gradient(180deg, #f5f9ff, #ebf3ff 58%, #e4eefb 100%);
+}
+body::before,
+body::after{
+  content:'';
+  position:fixed;
+  width:340px;
+  height:340px;
+  border-radius:50%;
+  pointer-events:none;
+  filter:blur(80px);
+  z-index:-1;
+}
+body::before{top:6%;right:-120px;background:rgba(56,189,248,.12)}
+body::after{bottom:4%;left:-120px;background:rgba(59,130,246,.14)}
+#sidebar{
+  width:280px;
+  background:linear-gradient(180deg, rgba(10, 23, 44, 0.86), rgba(8, 18, 34, 0.76));
+  border-right:1px solid var(--border);
+  box-shadow:18px 0 40px rgba(8,15,30,.18);
+}
+#main{margin-left:280px}
+.sidebar-logo{
+  padding:26px 22px 18px;
+  align-items:flex-start;
+  flex-direction:column;
+  gap:14px;
+}
+.logo-mark{display:flex;align-items:center;gap:12px}
+.logo-icon{
+  width:48px;
+  height:48px;
+  border-radius:16px;
+  background:linear-gradient(135deg, rgba(96,165,250,.9), rgba(37,99,235,.95));
+}
+.logo-copy{display:flex;flex-direction:column;gap:4px}
+.logo-kicker{
+  font-size:.68rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+.logo-caption{font-size:.8rem;color:var(--text2)}
+.nav-section{padding:18px 22px 8px;margin-top:0}
+.nav-item{
+  margin:3px 14px;
+  padding:13px 16px;
+  gap:14px;
+  font-size:.95rem;
+  border:1px solid transparent;
+}
+.nav-item:hover{background:rgba(148,163,184,.08);transform:none}
+.nav-item.active{
+  background:linear-gradient(135deg, rgba(59,130,246,.22), rgba(96,165,250,.06));
+  color:var(--text);
+  border-color:rgba(96,165,250,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 18px 30px rgba(37,99,235,.16);
+}
+.nav-item .nav-icon{
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  font-size:.95rem;
+  background:rgba(148,163,184,.08);
+  color:var(--accent2);
+}
+.nav-item.active .nav-icon{background:rgba(59,130,246,.18);color:#fff}
+.nav-badge{
+  background:rgba(248,113,113,.16);
+  color:#fff;
+  border:1px solid rgba(248,113,113,.28);
+  box-shadow:none;
+}
+.user-card{
+  background:rgba(148,163,184,.08);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:16px;
+}
+.user-avatar{
+  width:38px;
+  height:38px;
+  border-radius:14px;
+}
+.topbar{
+  padding:18px 28px;
+  gap:18px;
+  background:rgba(10, 22, 40, 0.62);
+  border-bottom:1px solid var(--border);
+}
+.topbar-title{flex:0;font-size:1.1rem}
+.topbar-intro{display:flex;flex-direction:column;gap:3px;min-width:180px}
+.topbar-kicker{
+  font-size:.7rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+.topbar-title-row{display:flex;align-items:center;gap:12px}
+.topbar-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--text2);
+  background:rgba(148,163,184,.06);
+}
+.topbar-pill::before{
+  content:'';
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 0 6px rgba(52,211,153,.12);
+}
+.topbar-actions{margin-left:auto;gap:12px}
+.search-box{
+  min-width:280px;
+  padding:10px 14px;
+  border-radius:14px;
+  background:rgba(148,163,184,.06);
+}
+.btn-icon{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:rgba(148,163,184,.06);
+}
+.btn-icon:hover{
+  transform:translateY(-1px);
+  box-shadow:0 14px 24px rgba(8,15,30,.12);
+}
+.notif-dot{
+  top:-4px;
+  right:-4px;
+  width:auto;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  display:grid;
+  place-items:center;
+  font-size:.62rem;
+  font-weight:800;
+  border:1px solid rgba(8,15,30,.3);
+}
+.content{padding:24px 28px 30px}
+.glass-panel,
+.chart-card,
+.table-card,
+.stat-card,
+.product-card,
+.customer-card,
+.insight-card{
+  background:linear-gradient(180deg, rgba(10, 22, 40, 0.68), rgba(11, 24, 43, 0.58));
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+[data-theme="light"] .glass-panel,
+[data-theme="light"] .chart-card,
+[data-theme="light"] .table-card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .product-card,
+[data-theme="light"] .customer-card,
+[data-theme="light"] .insight-card{
+  background:linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.72));
+}
+.dashboard-hero{
+  display:grid;
+  grid-template-columns:minmax(0, 1.65fr) minmax(280px, .95fr);
+  gap:20px;
+  padding:26px;
+  margin-bottom:22px;
+  position:relative;
+  overflow:hidden;
+}
+.dashboard-hero::before{
+  content:'';
+  position:absolute;
+  inset:auto auto -120px -60px;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(59,130,246,.22), transparent 70%);
+}
+.hero-copy,
+.hero-aside{position:relative;z-index:1}
+.hero-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:rgba(59,130,246,.12);
+  border:1px solid rgba(96,165,250,.18);
+  color:var(--accent2);
+  font-size:.76rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.hero-title{
+  margin-top:16px;
+  font-family:var(--font-head);
+  font-size:clamp(2rem, 4vw, 3.2rem);
+  line-height:1.08;
+  letter-spacing:-.05em;
+  max-width:11ch;
+}
+.hero-copy p{
+  margin-top:14px;
+  max-width:56ch;
+  color:var(--text2);
+  font-size:.98rem;
+  line-height:1.75;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hero-briefs{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  margin-top:22px;
+}
+.hero-mini{
+  padding:16px;
+  border-radius:18px;
+  background:rgba(148,163,184,.07);
+  border:1px solid rgba(255,255,255,.06);
+}
+.hero-mini span{
+  display:block;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+.hero-mini strong{
+  display:block;
+  margin-top:10px;
+  font-family:var(--font-head);
+  font-size:1.35rem;
+}
+.hero-mini small{
+  display:block;
+  margin-top:8px;
+  color:var(--text2);
+  font-size:.82rem;
+}
+.hero-aside{display:flex;flex-direction:column;gap:14px}
+.aside-card{
+  padding:18px;
+  border-radius:18px;
+  background:rgba(148,163,184,.07);
+  border:1px solid rgba(255,255,255,.06);
+}
+.aside-label{
+  font-size:.76rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+.aside-value{
+  margin-top:10px;
+  font-family:var(--font-head);
+  font-size:1.9rem;
+  letter-spacing:-.05em;
+}
+.aside-note{
+  margin-top:8px;
+  color:var(--text2);
+  font-size:.88rem;
+  line-height:1.55;
+}
+.aside-progress{
+  margin-top:14px;
+  height:10px;
+  border-radius:999px;
+  background:rgba(148,163,184,.12);
+  overflow:hidden;
+}
+.aside-progress > span{
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg, var(--accent), var(--cyan));
+}
+.section-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.section-toolbar-copy h2{font-family:var(--font-head);font-size:1.05rem}
+.section-toolbar-copy p{
+  margin-top:4px;
+  font-size:.88rem;
+  color:var(--text2);
+}
+.dashboard-shell{display:grid;gap:22px}
+.dashboard-lower{
+  display:grid;
+  grid-template-columns:minmax(0, 1.5fr) minmax(290px, .85fr);
+  gap:20px;
+}
+.dashboard-main-stack,
+.dashboard-side-stack{display:grid;gap:20px}
+.compact-panel{padding-bottom:18px}
+.pulse-list,
+.activity-feed{display:grid;gap:12px}
+.pulse-item,
+.activity-row{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:14px;
+  border-radius:16px;
+  background:rgba(148,163,184,.06);
+  border:1px solid rgba(255,255,255,.06);
+}
+.pulse-icon,
+.activity-icon{
+  width:38px;
+  height:38px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:rgba(59,130,246,.14);
+  color:var(--accent2);
+}
+.pulse-item strong,
+.activity-row strong{display:block;font-size:.92rem}
+.pulse-item p,
+.activity-row p{
+  margin-top:4px;
+  font-size:.83rem;
+  line-height:1.55;
+  color:var(--text2);
+}
+.pulse-meta,
+.activity-time{margin-top:8px;font-size:.74rem;color:var(--text3)}
+.page-header{margin-bottom:20px}
+.page-title{font-size:2.2rem}
+.page-subtitle{max-width:60ch}
+.stat-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.stat-card{
+  padding:22px;
+  min-height:178px;
+  display:flex;
+  flex-direction:column;
+  animation:cardRise .6s ease both;
+}
+.stat-card:nth-child(2){animation-delay:.05s}
+.stat-card:nth-child(3){animation-delay:.1s}
+.stat-card:nth-child(4){animation-delay:.15s}
+.stat-card:nth-child(5){animation-delay:.2s}
+.stat-card:nth-child(6){animation-delay:.25s}
+@keyframes cardRise{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.stat-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.stat-icon{
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  margin-bottom:18px;
+  border-radius:16px;
+  background:rgba(59,130,246,.14);
+  color:var(--accent2);
+  font-size:1rem;
+}
+.stat-label{
+  margin-top:8px;
+  font-size:.82rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+.stat-change{margin-top:auto;align-self:flex-start}
+.chart-card h3,
+.table-header h3{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:1rem;
+}
+.chart-card h3 i,
+.table-header h3 i{color:var(--accent2)}
+.table-card{padding:22px}
+tbody tr:hover{background:rgba(96,165,250,.06)}
+#notif-panel{
+  top:78px;
+  right:28px;
+  width:340px;
+  background:rgba(10,22,40,.94);
+}
+#toast-container{
+  left:auto;
+  right:24px;
+  bottom:24px;
+  transform:none;
+  align-items:flex-end;
+}
+.toast{background:rgba(10,22,40,.92)}
+.skeleton-block,
+.skeleton-line{
+  position:relative;
+  overflow:hidden;
+  background:rgba(148,163,184,.12);
+  border-radius:12px;
+}
+.skeleton-block::after,
+.skeleton-line::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  transform:translateX(-100%);
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+  animation:shimmer 1.3s infinite;
+}
+.skeleton-line{height:12px}
+.skeleton-block{height:92px}
+.skeleton-card{
+  padding:22px;
+  border-radius:20px;
+  background:rgba(148,163,184,.07);
+  border:1px solid rgba(255,255,255,.06);
+}
+.skeleton-stack{display:grid;gap:12px}
+.table-skeleton-row{
+  display:grid;
+  grid-template-columns:1.4fr .9fr .8fr .8fr .8fr;
+  gap:12px;
+}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+@media(max-width:1180px){
+  .dashboard-hero,
+  .dashboard-lower{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+@media(max-width:900px){
+  .topbar{
+    padding:16px;
+    flex-wrap:wrap;
+  }
+  .topbar-intro{
+    min-width:0;
+    flex:1;
+  }
+  .topbar-actions{
+    width:100%;
+    justify-content:space-between;
+  }
+  .search-box{
+    min-width:0;
+    flex:1;
+  }
+}
+@media(max-width:768px){
+  #sidebar{width:280px}
+  #main{margin-left:0}
+  .content{padding:16px}
+  .dashboard-hero{padding:20px}
+  .hero-briefs,
+  .stat-grid{grid-template-columns:1fr}
+  #notif-panel{
+    right:16px;
+    width:calc(100vw - 32px);
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon"><i class="fa-solid fa-chart-network"></i></div>
+      <div class="logo-copy">
+        <span>BizCRM</span>
+        <div class="logo-kicker">Control Center</div>
+      </div>
+    </div>
+    <div class="logo-caption">Sales, customers, inventory, and forecasting in one live workspace.</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" data-section="dashboard" onclick="navigate(this)">
+      <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span> Dashboard
+    </div>
+    <div class="nav-section">Manage</div>
+    <div class="nav-item" data-section="customers" onclick="navigate(this)">
+      <span class="nav-icon"><i class="fa-solid fa-users"></i></span> Customers
+    </div>
+    <div class="nav-item" data-section="inventory" onclick="navigate(this)">
+      <span class="nav-icon"><i class="fa-solid fa-boxes-stacked"></i></span> Inventory
+      <span class="nav-badge" id="low-stock-badge">0</span>
+    </div>
+    <div class="nav-item" data-section="sales" onclick="navigate(this)">
+      <span class="nav-icon"><i class="fa-solid fa-sack-dollar"></i></span> Sales
+    </div>
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item" data-section="insights" onclick="navigate(this)">
+      <span class="nav-icon"><i class="fa-solid fa-sparkles"></i></span> AI Insights
+    </div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" data-section="reports" onclick="navigate(this)">
+      <span class="nav-icon"><i class="fa-solid fa-file-waveform"></i></span> Reports
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card" style="margin-bottom:12px;">
+      <div class="user-avatar" id="admin-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="admin-display-name">Admin User</div>
+        <div class="user-role" id="admin-display-role">Administrator</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" style="width: 100%; border-color: rgba(244,63,94,.3); color: var(--red); background: rgba(244,63,94,.05)" onclick="logout()">
+      <span class="nav-icon" style="font-size: 1rem; margin-right: 4px;"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+    </button>
+  </div>
+</aside>
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button id="sidebar-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-intro">
+      <div class="topbar-kicker">BizCRM Workspace</div>
+      <div class="topbar-title-row">
+        <span class="topbar-title" id="page-title">Dashboard</span>
+        <span class="topbar-pill">Live Sync</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="search-box">
+        <span><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="global-search" placeholder="Search anything…" oninput="globalSearch(this.value)">
+      </div>
+      <button class="btn-icon theme-toggle" onclick="toggleTheme()" title="Toggle Theme"><i class="fa-regular fa-moon"></i></button>
+      <button class="btn-icon" onclick="toggleNotif()" title="Notifications">
+        <i class="fa-regular fa-bell"></i><span class="notif-dot" id="notif-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION PANEL -->
+  <div id="notif-panel">
+    <div class="notif-header">Notifications <span style="font-size:.75rem;color:var(--text3);cursor:pointer" onclick="clearNotifs()">Clear all</span></div>
+    <div id="notif-list"></div>
+  </div>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ── DASHBOARD ─────────────────────────── -->
+    <div class="section active" id="sec-dashboard">
+      <div class="dashboard-shell">
+        <div class="dashboard-hero glass-panel">
+          <div class="hero-copy">
+            <div class="hero-kicker">Revenue Command</div>
+            <div class="hero-title">Run your CRM like a premium operating system.</div>
+            <p>See customer momentum, stock risk, and revenue performance in one polished workspace designed for fast decisions across sales, inventory, and support.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="refreshDashboard()"><i class="fa-solid fa-rotate-right"></i> Refresh View</button>
+              <button class="btn btn-secondary" onclick="openModal('saleModal')"><i class="fa-solid fa-plus"></i> Record Sale</button>
+            </div>
+            <div class="hero-briefs">
+              <div class="hero-mini">
+                <span>Revenue pace</span>
+                <strong id="hero-revenue-pace">0%</strong>
+                <small id="hero-revenue-note">Compared with baseline</small>
+              </div>
+              <div class="hero-mini">
+                <span>Repeat buyers</span>
+                <strong id="hero-repeat-rate">0%</strong>
+                <small id="hero-repeat-note">Loyalty-driven growth</small>
+              </div>
+              <div class="hero-mini">
+                <span>At-risk stock</span>
+                <strong id="hero-stock-risk">0</strong>
+                <small id="hero-stock-note">Products needing action</small>
+              </div>
+            </div>
+          </div>
+          <div class="hero-aside">
+            <div class="aside-card">
+              <div class="aside-label">Today</div>
+              <div class="aside-value" id="dash-date"></div>
+              <div class="aside-note">Your admin workspace is synced and ready for updates across the CRM.</div>
+            </div>
+            <div class="aside-card">
+              <div class="aside-label">Revenue target progress</div>
+              <div class="aside-value" id="hero-target-value">0%</div>
+              <div class="aside-progress"><span id="hero-target-bar" style="width:0%"></span></div>
+              <div class="aside-note" id="hero-target-note">Tracking toward this month's performance goal.</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat-grid" id="dash-stats"></div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3><i class="fa-solid fa-chart-line"></i> Monthly Revenue</h3>
+            <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3><i class="fa-solid fa-ranking-star"></i> Top Products</h3>
+            <div class="chart-wrap"><canvas id="topProductsChart"></canvas></div>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3><i class="fa-solid fa-calendar-week"></i> Sales by Day of Week</h3>
+            <div class="chart-wrap"><canvas id="dowChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3><i class="fa-solid fa-user-group"></i> Customer Categories</h3>
+            <div class="chart-wrap"><canvas id="custCatChart"></canvas></div>
+          </div>
+        </div>
+        <div class="dashboard-lower">
+          <div class="dashboard-main-stack">
+            <div class="table-card">
+              <div class="table-header"><h3><i class="fa-solid fa-triangle-exclamation"></i> Low Stock Alerts</h3></div>
+              <div id="low-stock-table"></div>
+            </div>
+            <div class="table-card">
+              <div class="table-header"><h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Transactions</h3></div>
+              <div id="recent-tx-table"></div>
+            </div>
+          </div>
+          <div class="dashboard-side-stack">
+            <div class="table-card compact-panel">
+              <div class="section-toolbar">
+                <div class="section-toolbar-copy">
+                  <h2>Operational Pulse</h2>
+                  <p>Priority signals you should act on this shift.</p>
+                </div>
+              </div>
+              <div class="pulse-list" id="ops-pulse"></div>
+            </div>
+            <div class="table-card compact-panel">
+              <div class="section-toolbar">
+                <div class="section-toolbar-copy">
+                  <h2>Activity Stream</h2>
+                  <p>Recent events flowing through the workspace.</p>
+                </div>
+              </div>
+              <div class="activity-feed" id="activity-feed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CUSTOMERS ─────────────────────────── -->
+    <div class="section" id="sec-customers">
+      <div class="page-header">
+        <div><div class="page-title"><span>Customers</span></div><div class="page-subtitle">Manage your customer base</div></div>
+        <button class="btn btn-primary" onclick="openModal('customerModal')">+ Add Customer</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" class="form-control" id="cust-search" placeholder="🔍 Search customers…" oninput="renderCustomers()" style="max-width:280px">
+        <select class="form-control" id="cust-filter" onchange="renderCustomers()" style="max-width:160px">
+          <option value="">All Tiers</option>
+          <option value="Gold">Gold</option>
+          <option value="Silver">Silver</option>
+          <option value="Bronze">Bronze</option>
+        </select>
+      </div>
+      <div class="customer-grid" id="customer-grid"></div>
+    </div>
+
+    <!-- ── INVENTORY ─────────────────────────── -->
+    <div class="section" id="sec-inventory">
+      <div class="page-header">
+        <div><div class="page-title"><span>Inventory</span></div><div class="page-subtitle">Manage products & stock levels</div></div>
+        <button class="btn btn-primary" onclick="openModal('productModal')">+ Add Product</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" class="form-control" id="prod-search" placeholder="🔍 Search products…" oninput="renderProducts()" style="max-width:280px">
+        <select class="form-control" id="prod-cat" onchange="renderProducts()" style="max-width:160px">
+          <option value="">All Categories</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Footwear">Footwear</option>
+          <option value="Other">Other</option>
+        </select>
+        <select class="form-control" id="prod-stock-filter" onchange="renderProducts()" style="max-width:160px">
+          <option value="">All Stock</option>
+          <option value="low">Low Stock</option>
+          <option value="ok">In Stock</option>
+        </select>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <!-- ── SALES ─────────────────────────────── -->
+    <div class="section" id="sec-sales">
+      <div class="page-header">
+        <div><div class="page-title"><span>Sales</span></div><div class="page-subtitle">Record and track all transactions</div></div>
+        <button class="btn btn-primary" onclick="openModal('saleModal')">+ New Sale</button>
+      </div>
+      <div class="stat-grid" id="sales-stats"></div>
+      <div class="filter-row">
+        <input type="date" class="form-control" id="sales-from" style="max-width:160px">
+        <input type="date" class="form-control" id="sales-to" style="max-width:160px">
+        <button class="btn btn-secondary btn-sm" onclick="filterSales()">Apply Filter</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearSalesFilter()">Clear</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Sales History</h3>
+          <div class="table-actions">
+            <button class="btn btn-secondary btn-sm" onclick="exportSalesCSV()">⬇ CSV</button>
+          </div>
+        </div>
+        <div id="sales-table"></div>
+      </div>
+    </div>
+
+    <!-- ── AI INSIGHTS ────────────────────────── -->
+    <div class="section" id="sec-insights">
+      <div class="page-header">
+        <div><div class="page-title"><span>AI Insights</span></div><div class="page-subtitle">Powered by your business data</div></div>
+        <button class="btn btn-primary" onclick="generateInsights()">🔄 Regenerate</button>
+      </div>
+      <div class="insight-grid" id="insight-grid"></div>
+      <div class="chart-card" style="margin-bottom:20px">
+        <h3>📊 Demand Forecast (Next 6 Months)</h3>
+        <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ────────────────────────────── -->
+    <div class="section" id="sec-reports">
+      <div class="page-header">
+        <div><div class="page-title"><span>Reports</span></div><div class="page-subtitle">Export and download business reports</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card" style="cursor:pointer" onclick="exportSalesCSV()">
+          <div class="stat-icon">📊</div>
+          <div class="stat-val" style="font-size:1.1rem">Sales Report</div>
+          <div class="stat-label">CSV Export</div>
+          <div style="margin-top:10px"><span class="badge badge-green">⬇ Download</span></div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="exportCustomersCSV()">
+          <div class="stat-icon">👥</div>
+          <div class="stat-val" style="font-size:1.1rem">Customer Report</div>
+          <div class="stat-label">CSV Export</div>
+          <div style="margin-top:10px"><span class="badge badge-blue">⬇ Download</span></div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="exportInventoryCSV()">
+          <div class="stat-icon">📦</div>
+          <div class="stat-val" style="font-size:1.1rem">Inventory Report</div>
+          <div class="stat-label">CSV Export</div>
+          <div style="margin-top:10px"><span class="badge badge-orange">⬇ Download</span></div>
+        </div>
+        <div class="stat-card" style="cursor:pointer" onclick="exportInsightsPDF()">
+          <div class="stat-icon">🤖</div>
+          <div class="stat-val" style="font-size:1.1rem">AI Summary PDF</div>
+          <div class="stat-label">PDF Export</div>
+          <div style="margin-top:10px"><span class="badge badge-purple">⬇ Download</span></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><h3>Report History</h3></div>
+        <div id="report-history"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── CHATBOT ────────────────────────────────── -->
+<button id="chat-fab" onclick="toggleChat()" title="AI Assistant">🤖</button>
+<div id="chat-window">
+  <div class="chat-header">
+    <div class="chat-avatar">🤖</div>
+    <div class="chat-header-info">
+      <div class="chat-name">BizAI Assistant</div>
+      <div class="chat-status">● Online</div>
+    </div>
+    <button style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:1rem;color:var(--text2)" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-suggestions" id="chat-suggestions"></div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- ── MODALS ─────────────────────────────────── -->
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="cust-modal-title">Add Customer</h3>
+      <button class="modal-close" onclick="closeModal('customerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cust-edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input class="form-control" id="cust-fname" placeholder="e.g. John">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input class="form-control" id="cust-lname" placeholder="e.g. Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" id="cust-email" type="email" placeholder="john@example.com">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input class="form-control" id="cust-phone" placeholder="+91 98765 43210">
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input class="form-control" id="cust-address" placeholder="City, State">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('customerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="prod-modal-title">Add Product</h3>
+      <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="prod-edit-id">
+      <div class="form-group">
+        <label>Product Name</label>
+        <input class="form-control" id="prod-name" placeholder="e.g. Blue Denim Jacket">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select class="form-control" id="prod-category">
+            <option>Clothing</option><option>Accessories</option>
+            <option>Electronics</option><option>Footwear</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price (₹)</label>
+          <input class="form-control" id="prod-price" type="number" placeholder="999">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input class="form-control" id="prod-stock" type="number" placeholder="50">
+        </div>
+        <div class="form-group">
+          <label>Low Stock Alert At</label>
+          <input class="form-control" id="prod-low" type="number" placeholder="10">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Product Emoji / Image URL</label>
+        <input class="form-control" id="prod-image" placeholder="👕 or https://...">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input class="form-control" id="prod-desc" placeholder="Brief product description">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sale Modal -->
+<div class="modal-overlay" id="saleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Record New Sale</h3>
+      <button class="modal-close" onclick="closeModal('saleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Customer</label>
+        <select class="form-control" id="sale-customer"></select>
+      </div>
+      <div class="form-group">
+        <label>Product</label>
+        <select class="form-control" id="sale-product" onchange="updateSalePrice()"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Quantity</label>
+          <input class="form-control" id="sale-qty" type="number" value="1" min="1" oninput="updateSalePrice()">
+        </div>
+        <div class="form-group">
+          <label>Unit Price (₹)</label>
+          <input class="form-control" id="sale-price" type="number" readonly>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Total Amount</label>
+        <input class="form-control" id="sale-total" type="number" readonly style="font-weight:700;font-size:1.1rem">
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select class="form-control" id="sale-method">
+          <option>Cash</option><option>UPI</option><option>Card</option><option>NetBanking</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input class="form-control" id="sale-date" type="date">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('saleModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSale()">Record Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Detail Modal -->
+<div class="modal-overlay" id="custDetailModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h3>Customer Profile</h3>
+      <button class="modal-close" onclick="closeModal('custDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="cust-detail-body"></div>
+  </div>
+</div>
+
+<!-- Confirm Dialog Modal -->
+<div class="modal-overlay" id="confirmModal" style="z-index:9999;">
+  <div class="modal" style="max-width:400px; transform:translateY(20px) scale(0.95); transition:all 0.2s">
+    <div class="modal-header" style="border-bottom:none; padding-bottom:10px">
+      <h3 id="confirm-title" style="font-size:1.1rem">Confirm Action</h3>
+    </div>
+    <div class="modal-body" style="padding-top:10px; padding-bottom:24px">
+      <p id="confirm-message" style="color:var(--text2); font-size:0.95rem">Are you sure you want to proceed?</p>
+    </div>
+    <div class="modal-footer" style="padding-top:16px;">
+      <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-btn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Restock Modal -->
+<div class="modal-overlay" id="restockModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <h3>📦 Restock Product</h3>
+      <button class="modal-close" onclick="closeModal('restockModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="restock-product-name" style="font-weight:700;margin-bottom:4px"></p>
+      <p id="restock-current-stock" style="color:var(--text2);font-size:.85rem;margin-bottom:18px"></p>
+      <div class="form-group">
+        <label style="font-size:.82rem;font-weight:600;color:var(--text2);display:block;margin-bottom:8px">Units to Add</label>
+        <input class="form-control" id="restock-qty" type="number" min="1" max="10000" placeholder="e.g. 50" style="width:100%">
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 12px" onclick="setRestockQty(10)">+10</button>
+          <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 12px" onclick="setRestockQty(25)">+25</button>
+          <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 12px" onclick="setRestockQty(50)">+50</button>
+          <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 12px" onclick="setRestockQty(100)">+100</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('restockModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmRestock()">✅ Add Stock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA STORE (In-memory; replace with API calls)
+// ═══════════════════════════════════════════════
+const DB_DEFAULTS = {
+  customers: [
+    {id:1,fname:'Priya',lname:'Sharma',email:'priya@email.com',phone:'9876543210',address:'Dehradun, UK',total_spent:14800,visits:12,joined:'2024-01-15'},
+    {id:2,fname:'Rahul',lname:'Verma',email:'rahul@email.com',phone:'9812345678',address:'Delhi',total_spent:8200,visits:7,joined:'2024-03-22'},
+    {id:3,fname:'Anjali',lname:'Singh',email:'anjali@email.com',phone:'9765432101',address:'Haridwar, UK',total_spent:22500,visits:18,joined:'2023-11-10'},
+    {id:4,fname:'Mohammed',lname:'Khan',email:'khan@email.com',phone:'9900112233',address:'Dehradun, UK',total_spent:3400,visits:3,joined:'2024-06-01'},
+    {id:5,fname:'Sunita',lname:'Negi',email:'sunita@email.com',phone:'9811122334',address:'Mussoorie, UK',total_spent:6700,visits:5,joined:'2024-02-14'},
+  ],
+  products: [
+    {id:1,name:'Blue Denim Jacket',category:'Clothing',price:1299,stock:32,low:10,image:'🧥',desc:'Classic blue denim',sold:45},
+    {id:2,name:'iPhone Case Pro',category:'Accessories',price:499,stock:7,low:10,image:'📱',desc:'Protective iPhone case',sold:88},
+    {id:3,name:'White Sneakers',category:'Footwear',price:1899,stock:15,low:8,image:'👟',desc:'Classic white shoes',sold:31},
+    {id:4,name:'Cotton T-Shirt',category:'Clothing',price:349,stock:3,low:10,image:'👕',desc:'100% cotton t-shirt',sold:120},
+    {id:5,name:'Wireless Earbuds',category:'Electronics',price:2499,stock:20,low:5,image:'🎧',desc:'Bluetooth earbuds',sold:55},
+    {id:6,name:'Leather Wallet',category:'Accessories',price:799,stock:42,low:10,image:'👛',desc:'Genuine leather wallet',sold:67},
+    {id:7,name:'Cargo Shorts',category:'Clothing',price:699,stock:5,low:8,image:'🩳',desc:'Multi-pocket cargo shorts',sold:29},
+    {id:8,name:'Running Shoes',category:'Footwear',price:2199,stock:18,low:8,image:'👟',desc:'Lightweight running shoes',sold:43},
+  ],
+  sales: [
+    {id:1,customer_id:1,product_id:1,qty:2,price:1299,total:2598,method:'UPI',date:'2025-01-15'},
+    {id:2,customer_id:2,product_id:4,qty:3,price:349,total:1047,method:'Cash',date:'2025-01-18'},
+    {id:3,customer_id:3,product_id:5,qty:1,price:2499,total:2499,method:'Card',date:'2025-01-20'},
+    {id:4,customer_id:1,product_id:2,qty:2,price:499,total:998,method:'UPI',date:'2025-02-02'},
+    {id:5,customer_id:4,product_id:3,qty:1,price:1899,total:1899,method:'Cash',date:'2025-02-10'},
+    {id:6,customer_id:3,product_id:6,qty:2,price:799,total:1598,method:'Card',date:'2025-02-14'},
+    {id:7,customer_id:5,product_id:4,qty:4,price:349,total:1396,method:'UPI',date:'2025-03-05'},
+    {id:8,customer_id:2,product_id:7,qty:2,price:699,total:1398,method:'Cash',date:'2025-03-12'},
+    {id:9,customer_id:3,product_id:1,qty:1,price:1299,total:1299,method:'UPI',date:'2025-03-18'},
+    {id:10,customer_id:1,product_id:8,qty:1,price:2199,total:2199,method:'NetBanking',date:'2025-04-01'},
+    {id:11,customer_id:5,product_id:6,qty:1,price:799,total:799,method:'Cash',date:'2025-04-10'},
+    {id:12,customer_id:4,product_id:2,qty:3,price:499,total:1497,method:'UPI',date:'2025-04-22'},
+  ],
+  notifications: [
+    {type:'red',text:'Cotton T-Shirt stock critically low (3 left)',time:'10 min ago'},
+    {type:'red',text:'iPhone Case Pro below threshold (7 left)',time:'25 min ago'},
+    {type:'green',text:'New customer Anjali Singh reached Gold tier!',time:'1 hr ago'},
+    {type:'blue',text:'Sales milestone: ₹10,000 this week 🎉',time:'2 hrs ago'},
+    {type:'orange',text:'Cargo Shorts running low (5 left)',time:'3 hrs ago'},
+  ]
+};
+
+// Load persisted data from localStorage, fall back to defaults
+const _saved = localStorage.getItem('bizcrmDB');
+const DB = _saved ? JSON.parse(_saved) : JSON.parse(JSON.stringify(DB_DEFAULTS));
+DB.notifications = (DB.notifications || []).map((n, idx) => ({ unread: n.unread ?? idx < 3, ...n }));
+
+// ─── AUTH GUARD ────────────────────────────────────────
+// Redirect to login if no admin token
+(function checkAuth() {
+  const token = localStorage.getItem('admin_token');
+  if (!token) { window.location.href = '/login'; }
+  // Populate sidebar user info from stored admin user
+  const user = JSON.parse(localStorage.getItem('admin_user') || 'null');
+  if (user) {
+    const name = user.username || user.email || 'Admin';
+    const initials = name.slice(0, 1).toUpperCase();
+    document.addEventListener('DOMContentLoaded', () => {
+      const av = document.getElementById('admin-avatar');
+      const dn = document.getElementById('admin-display-name');
+      const dr = document.getElementById('admin-display-role');
+      if (av) av.textContent = initials;
+      if (dn) dn.textContent = name;
+      if (dr) dr.textContent = (user.role || 'admin').charAt(0).toUpperCase() + (user.role || 'admin').slice(1);
+    });
+  }
+})();
+
+function saveDB(){
+  localStorage.setItem('bizcrmDB', JSON.stringify(DB));
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const fmt = n => '₹'+Number(n).toLocaleString('en-IN');
+const today = () => new Date().toISOString().split('T')[0];
+const avatarColors = ['#6c63ff','#2dd98f','#ff5c7a','#ffaa3c','#4db8ff','#38d9d9','#e75480','#70b8ff'];
+const getColor = str => avatarColors[str.charCodeAt(0)%avatarColors.length];
+const getLoyaltyTier = spent => spent>=15000?'Gold':spent>=7000?'Silver':'Bronze';
+const getLoyaltyPct = spent => Math.min(100,Math.round(spent/250));
+const getBadgeClass = tier => tier==='Gold'?'badge-orange':tier==='Silver'?'badge-blue':'badge-green';
+const THEME_KEY = 'bizcrm_theme';
+const TOAST_ICONS = {
+  info: '<i class="fa-solid fa-circle-info"></i>',
+  success: '<i class="fa-solid fa-circle-check"></i>',
+  error: '<i class="fa-solid fa-circle-xmark"></i>'
+};
+let unreadNotifications = DB.notifications.filter(n => n.unread).length;
+
+function getTotalRevenue(){
+  return DB.sales.reduce((a,s)=>a+s.total,0);
+}
+
+function getMonthRevenue(monthIndex = new Date().getMonth()){
+  return DB.sales
+    .filter(s=>new Date(s.date).getMonth()===monthIndex)
+    .reduce((a,s)=>a+s.total,0);
+}
+
+function getTopProduct(){
+  return DB.products.reduce((a,b)=>b.sold>a.sold?b:a,DB.products[0] || {name:'No products',sold:0});
+}
+
+function getRepeatCustomerRate(){
+  if(!DB.customers.length) return 0;
+  const repeat = DB.customers.filter(c => (c.visits || 0) > 1 || DB.sales.filter(s => s.customer_id === c.id).length > 1).length;
+  return Math.round((repeat / DB.customers.length) * 100);
+}
+
+function getRevenueTargetProgress(){
+  const monthRevenue = getMonthRevenue();
+  const target = Math.max(40000, Math.ceil(monthRevenue / 5000) * 5000 + 15000);
+  return {
+    target,
+    monthRevenue,
+    pct: Math.min(100, Math.round((monthRevenue / target) * 100))
+  };
+}
+
+function updateNotifBadge(){
+  unreadNotifications = DB.notifications.filter(n => n.unread).length;
+  const badge = $('notif-count');
+  if(!badge) return;
+  badge.textContent = unreadNotifications;
+  badge.style.display = unreadNotifications ? 'grid' : 'none';
+}
+
+function markNotificationsRead(){
+  DB.notifications.forEach(n => { n.unread = false; });
+  updateNotifBadge();
+  saveDB();
+}
+
+function pushNotification(type, text, time='Just now'){
+  DB.notifications.unshift({ type, text, time, unread:true });
+  DB.notifications = DB.notifications.slice(0, 20);
+  updateNotifBadge();
+  renderNotifs();
+  saveDB();
+}
+
+function createSkeletonCard(){
+  return `<div class="skeleton-card"><div class="skeleton-block"></div><div class="skeleton-stack" style="margin-top:14px"><div class="skeleton-line" style="width:55%"></div><div class="skeleton-line" style="width:88%"></div><div class="skeleton-line" style="width:40%"></div></div></div>`;
+}
+
+function createTableSkeleton(rows=4){
+  return `<div class="skeleton-stack">${Array.from({length:rows},()=>`<div class="table-skeleton-row"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>`).join('')}</div>`;
+}
+
+function showDashboardSkeletons(){
+  if($('dash-stats')) $('dash-stats').innerHTML = Array.from({length:6}, createSkeletonCard).join('');
+  if($('low-stock-table')) $('low-stock-table').innerHTML = createTableSkeleton();
+  if($('recent-tx-table')) $('recent-tx-table').innerHTML = createTableSkeleton(5);
+  if($('ops-pulse')) $('ops-pulse').innerHTML = Array.from({length:3}, ()=>`<div class="skeleton-card"><div class="skeleton-stack"><div class="skeleton-line" style="width:42%"></div><div class="skeleton-line" style="width:92%"></div><div class="skeleton-line" style="width:68%"></div></div></div>`).join('');
+  if($('activity-feed')) $('activity-feed').innerHTML = Array.from({length:4}, ()=>`<div class="skeleton-card"><div class="skeleton-stack"><div class="skeleton-line" style="width:36%"></div><div class="skeleton-line" style="width:86%"></div></div></div>`).join('');
+}
+
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.textContent={'info':'ℹ️','success':'✅','error':'❌'}[type]+' '+msg;
+  el.innerHTML=`${TOAST_ICONS[type] || TOAST_ICONS.info}<span>${msg}</span>`;
+  $('toast-container').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(12px)';setTimeout(()=>el.remove(),400)},3000);
+}
+
+function openModal(id){$(id).classList.add('open')}
+function closeModal(id){
+  $(id).classList.remove('open');
+  if(id==='customerModal')$('cust-edit-id').value='';
+  if(id==='productModal')$('prod-edit-id').value='';
+}
+
+// Custom Confirm Dialog
+let confirmCallback = null;
+function showConfirm(title, message, btnText, callback){
+  $('confirm-title').textContent=title;
+  $('confirm-message').textContent=message;
+  const btn=$('confirm-btn');
+  btn.textContent=btnText;
+  confirmCallback=callback;
+  
+  $('confirmModal').classList.add('open');
+  
+  // Add single event listener
+  const newBtn=btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn,btn);
+  newBtn.addEventListener('click',()=>{
+    const cb = confirmCallback;  // capture before closeConfirmModal clears it
+    closeConfirmModal();
+    if(cb) cb();
+  });
+}
+function closeConfirmModal(){
+  $('confirmModal').classList.remove('open');
+  confirmCallback=null;
+}
+
+function exportCSV(filename,rows){
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\n'));
+  a.download=filename;a.click();
+  toast(`${filename} downloaded`,'success');
+  pushNotification('blue', `Report "${filename}" generated`);
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const sectionNames={dashboard:'Dashboard',customers:'Customers',inventory:'Inventory',sales:'Sales',insights:'AI Insights',reports:'Reports'};
+function navigate(el){
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const sec=el.dataset.section;
+  $(`sec-${sec}`).classList.add('active');
+  $('page-title').textContent=sectionNames[sec]||sec;
+  if(sec==='insights')generateInsights();
+  if(sec==='sales')renderSalesStats();
+  closeSidebar();
+}
+function logout() {
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_user');
+  window.location.href = '/login';
+}
+function toggleSidebar(){
+  $('sidebar').classList.toggle('open');
+  $('sidebar-overlay').classList.toggle('active');
+}
+function closeSidebar(){
+  $('sidebar').classList.remove('open');
+  $('sidebar-overlay').classList.remove('active');
+}
+
+// ═══════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════
+let isDark=(localStorage.getItem(THEME_KEY) || 'dark') === 'dark';
+function applyTheme(notify=false){
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  const icon = document.querySelector('.theme-toggle');
+  if(icon) icon.innerHTML = isDark ? '<i class="fa-regular fa-moon"></i>' : '<i class="fa-regular fa-sun"></i>';
+  localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+  if(notify) toast(`${isDark?'Dark':'Light'} mode activated`,'info');
+  redrawCharts();
+}
+function toggleTheme(){
+  isDark=!isDark;
+  applyTheme(true);
+  return;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.querySelector('.theme-toggle').textContent=isDark?'🌙':'☀️';
+  toast(`${isDark?'Dark':'Light'} mode`,'info');
+  redrawCharts();
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function refreshDashboard(){
+  showDashboardSkeletons();
+  setTimeout(()=>{
+    renderDashStats();
+    renderLowStockTable();
+    renderRecentTx();
+    renderOpsPulse();
+    renderActivityFeed();
+    redrawCharts();
+    toast('Dashboard refreshed','success');
+  }, 450);
+  return;
+  renderDashStats();
+  renderLowStockTable();
+  renderRecentTx();
+  redrawCharts();
+  toast('Dashboard refreshed','success');
+}
+
+function renderDashStats(){
+  const totalSales=getTotalRevenue();
+  const monthSales=getMonthRevenue();
+  const lowStock=DB.products.filter(p=>p.stock<=p.low).length;
+  const topProd=getTopProduct();
+  const avgOrder=DB.sales.length ? Math.round(totalSales/DB.sales.length) : 0;
+  const repeatRate=getRepeatCustomerRate();
+  const target=getRevenueTargetProgress();
+
+  $('dash-stats').innerHTML=`
+    <div class="stat-card accent-green">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+        <span class="stat-change up">+12.4%</span>
+      </div>
+      <div class="stat-val">${fmt(totalSales)}</div>
+      <div class="stat-label">Total Revenue</div>
+    </div>
+    <div class="stat-card accent-blue">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+        <span class="stat-change up">+8.1%</span>
+      </div>
+      <div class="stat-val">${fmt(monthSales)}</div>
+      <div class="stat-label">This Month</div>
+    </div>
+    <div class="stat-card accent-purple">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+        <span class="stat-change up">+5.3%</span>
+      </div>
+      <div class="stat-val">${DB.sales.length}</div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card accent-cyan">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <span class="stat-change up">${repeatRate}% repeat</span>
+      </div>
+      <div class="stat-val">${DB.customers.length}</div>
+      <div class="stat-label">Customers</div>
+    </div>
+    <div class="stat-card accent-orange">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <span class="stat-change down">${lowStock || 'No'} alerts</span>
+      </div>
+      <div class="stat-val">${lowStock}</div>
+      <div class="stat-label">Low Stock Items</div>
+    </div>
+    <div class="stat-card accent-green">
+      <div class="stat-top">
+        <div class="stat-icon"><i class="fa-solid fa-ranking-star"></i></div>
+        <span class="stat-change up">${fmt(avgOrder)} avg</span>
+      </div>
+      <div class="stat-val" style="font-size:1rem">${topProd.name}</div>
+      <div class="stat-label">Best Seller (${topProd.sold} sold)</div>
+    </div>
+  `;
+
+  $('hero-revenue-pace').textContent = `${Math.max(6, Math.round((monthSales / Math.max(totalSales, 1)) * 100))}%`;
+  $('hero-revenue-note').textContent = `${fmt(monthSales)} generated this month`;
+  $('hero-repeat-rate').textContent = `${repeatRate}%`;
+  $('hero-repeat-note').textContent = `${DB.customers.filter(c => getLoyaltyTier(c.total_spent) !== 'Bronze').length} high-value members active`;
+  $('hero-stock-risk').textContent = lowStock;
+  $('hero-stock-note').textContent = lowStock ? `${lowStock} product lines need attention` : 'No urgent stock blockers';
+  $('hero-target-value').textContent = `${target.pct}%`;
+  $('hero-target-bar').style.width = `${target.pct}%`;
+  $('hero-target-note').textContent = `${fmt(target.monthRevenue)} of ${fmt(target.target)} monthly target`;
+  $('low-stock-badge').textContent=lowStock;
+  renderOpsPulse();
+  renderActivityFeed();
+  updateNotifBadge();
+  return;
+}
+  /*
+  const totalSales=DB.sales.reduce((a,s)=>a+s.total,0);
+  const thisMonth=new Date().getMonth();
+  const monthSales=DB.sales.filter(s=>new Date(s.date).getMonth()===thisMonth).reduce((a,s)=>a+s.total,0);
+  const lowStock=DB.products.filter(p=>p.stock<=p.low).length;
+  const topProd=DB.products.reduce((a,b)=>b.sold>a.sold?b:a,DB.products[0]);
+  $('dash-stats').innerHTML=`
+    <div class="stat-card accent-green"><div class="stat-icon">💰</div><div class="stat-val">${fmt(totalSales)}</div><div class="stat-label">Total Revenue</div><span class="stat-change up">↑ 12.4%</span></div>
+    <div class="stat-card accent-blue"><div class="stat-icon">📅</div><div class="stat-val">${fmt(monthSales)}</div><div class="stat-label">This Month</div><span class="stat-change up">↑ 8.1%</span></div>
+    <div class="stat-card accent-purple"><div class="stat-icon">🛒</div><div class="stat-val">${DB.sales.length}</div><div class="stat-label">Total Orders</div><span class="stat-change up">↑ 5.3%</span></div>
+    <div class="stat-card accent-cyan"><div class="stat-icon">👥</div><div class="stat-val">${DB.customers.length}</div><div class="stat-label">Customers</div><span class="stat-change up">↑ 2 new</span></div>
+    <div class="stat-card accent-orange"><div class="stat-icon">🔴</div><div class="stat-val">${lowStock}</div><div class="stat-label">Low Stock Items</div><span class="stat-change down">⚠ Needs restock</span></div>
+    <div class="stat-card accent-green"><div class="stat-icon">🏆</div><div class="stat-val" style="font-size:1rem">${topProd.name}</div><div class="stat-label">Best Seller (${topProd.sold} sold)</div></div>
+  `;
+  $('low-stock-badge').textContent=lowStock;
+}
+  */
+
+function renderOpsPulse(){
+  if(!$('ops-pulse')) return;
+  const lowStock = DB.products.filter(p=>p.stock<=p.low).length;
+  const topProd = getTopProduct();
+  const repeatRate = getRepeatCustomerRate();
+  const target = getRevenueTargetProgress();
+  const items = [
+    {
+      icon:'fa-box-open',
+      title: lowStock ? `${lowStock} low-stock products need action` : 'Inventory looks healthy',
+      text: lowStock ? 'Prioritize replenishment on the flagged SKUs before the next sales cycle.' : 'No urgent replenishment blocks are slowing the team down.',
+      meta: lowStock ? 'Restock queue active' : 'All thresholds stable'
+    },
+    {
+      icon:'fa-arrow-trend-up',
+      title: `${topProd.name} is driving the strongest demand`,
+      text: `It has sold ${topProd.sold} units so far and remains the clearest growth lever this week.`,
+      meta: 'Merchandising spotlight'
+    },
+    {
+      icon:'fa-rotate',
+      title: `${repeatRate}% of customers are returning`,
+      text: `Your loyalty engine is converting well. Use that momentum to drive bundled offers and retention campaigns.`,
+      meta: `${target.pct}% of monthly target achieved`
+    }
+  ];
+  $('ops-pulse').innerHTML = items.map(item => `
+    <div class="pulse-item">
+      <div class="pulse-icon"><i class="fa-solid ${item.icon}"></i></div>
+      <div>
+        <strong>${item.title}</strong>
+        <p>${item.text}</p>
+        <div class="pulse-meta">${item.meta}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderActivityFeed(){
+  if(!$('activity-feed')) return;
+  const recentSales = [...DB.sales].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,4).map(s => {
+    const customer = DB.customers.find(x=>x.id===s.customer_id) || {fname:'Unknown', lname:'Customer'};
+    const product = DB.products.find(x=>x.id===s.product_id) || {name:'Unknown item'};
+    return {
+      icon:'fa-receipt',
+      title:`${customer.fname} ${customer.lname} placed an order`,
+      text:`${product.name} closed for ${fmt(s.total)} via ${s.method}.`,
+      time:s.date
+    };
+  });
+  const recentNotifs = DB.notifications.slice(0,2).map(n => ({
+    icon:'fa-bell',
+    title:n.text,
+    text:'System notification pushed to the admin workspace.',
+    time:n.time
+  }));
+  $('activity-feed').innerHTML = [...recentNotifs, ...recentSales].slice(0,5).map(item => `
+    <div class="activity-row">
+      <div class="activity-icon"><i class="fa-solid ${item.icon}"></i></div>
+      <div>
+        <strong>${item.title}</strong>
+        <p>${item.text}</p>
+        <div class="activity-time">${item.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLowStockTable(){
+  const low=DB.products.filter(p=>p.stock<=p.low);
+  if(!low.length){$('low-stock-table').innerHTML='<div class="empty-state"><div class="empty-icon">✅</div><p>All products are well stocked!</p></div>';return;}
+  $('low-stock-table').innerHTML=`<table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Threshold</th><th>Action</th></tr></thead><tbody>
+    ${low.map(p=>`<tr>
+      <td><span style="font-size:1.2rem;margin-right:8px">${p.image}</span>${p.name}</td>
+      <td><span class="badge badge-blue">${p.category}</span></td>
+      <td><span class="badge badge-red">${p.stock} left</span></td>
+      <td>${p.low}</td>
+      <td><button class="btn btn-sm btn-success" onclick="quickRestock(${p.id})">+ Restock</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+let _restockId = null;
+function quickRestock(id){
+  const p=DB.products.find(x=>x.id===id);
+  if(!p)return;
+  _restockId=id;
+  $('restock-product-name').textContent=p.image+' '+p.name;
+  $('restock-current-stock').textContent='Current stock: '+p.stock+' units  •  Low alert at: '+p.low+' units';
+  $('restock-qty').value='';
+  openModal('restockModal');
+  setTimeout(()=>$('restock-qty').focus(),200);
+}
+function setRestockQty(n){ $('restock-qty').value=n; }
+function confirmRestock(){
+  const qty=parseInt($('restock-qty').value);
+  if(!qty||qty<1){toast('Enter a valid quantity','error');return;}
+  const p=DB.products.find(x=>x.id===_restockId);
+  if(!p)return;
+  p.stock+=qty;
+  saveDB();
+  toast(`Restocked ${p.name} (+${qty} units)`,'success');
+  closeModal('restockModal');
+  renderLowStockTable();
+  renderDashStats();
+  renderProducts();
+  $('low-stock-badge').textContent=DB.products.filter(x=>x.stock<=x.low).length;
+}
+
+function renderRecentTx(){
+  const recent=[...DB.sales].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  $('recent-tx-table').innerHTML=`<table><thead><tr><th>#</th><th>Customer</th><th>Product</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody>
+    ${recent.map(s=>{
+      const c=DB.customers.find(x=>x.id===s.customer_id)||{fname:'?',lname:''};
+      const p=DB.products.find(x=>x.id===s.product_id)||{name:'?'};
+      return`<tr>
+        <td style="color:var(--text3)">#${s.id}</td>
+        <td>${c.fname} ${c.lname}</td>
+        <td>${p.image||''} ${p.name}</td>
+        <td style="font-weight:700;color:var(--green)">${fmt(s.total)}</td>
+        <td><span class="badge badge-purple">${s.method}</span></td>
+        <td style="color:var(--text2)">${s.date}</td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════
+let charts={};
+function getChartColors(){
+  return{grid:'rgba(255,255,255,.06)',text:getComputedStyle(document.documentElement).getPropertyValue('--text2').trim(),border:getComputedStyle(document.documentElement).getPropertyValue('--border').trim()};
+}
+function redrawCharts(){setTimeout(drawCharts,50)}
+
+function drawCharts(){
+  const cc=getChartColors();
+  Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});
+  charts={};
+
+  // Revenue chart
+  const months=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+  const revenue=[42000,51000,38000,67000,55000,71000,48000,59000,64000,72000,58000,81000];
+  charts.rev=new Chart($('revenueChart'),{type:'line',data:{labels:months,datasets:[{
+    label:'Revenue',data:revenue,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.14)',
+    fill:true,tension:.4,pointBackgroundColor:'#60a5fa',pointRadius:4,pointHoverRadius:7
+  }]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:cc.grid},ticks:{color:cc.text,font:{family:'Manrope'}}},
+    y:{grid:{color:cc.grid},ticks:{color:cc.text,font:{family:'Inter'},callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+
+  // Top products chart
+  const topP=[...DB.products].sort((a,b)=>b.sold-a.sold).slice(0,5);
+  charts.top=new Chart($('topProductsChart'),{type:'doughnut',data:{
+    labels:topP.map(p=>p.name),
+    datasets:[{data:topP.map(p=>p.sold),backgroundColor:['#3b82f6','#22c55e','#38bdf8','#f59e0b','#fb7185'],borderWidth:0,hoverOffset:8}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:cc.text,font:{family:'Inter'},padding:10,boxWidth:10}}}}});
+
+  // Day of week
+  const dayLabels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const daySales=Array(7).fill(0);
+  DB.sales.forEach(s=>{daySales[new Date(s.date).getDay()]+=s.total;});
+  charts.dow=new Chart($('dowChart'),{type:'bar',data:{labels:dayLabels,datasets:[{
+    label:'Sales',data:daySales,backgroundColor:'rgba(56,189,248,.7)',borderRadius:6,borderSkipped:false
+  }]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{color:cc.text}},y:{grid:{color:cc.grid},ticks:{color:cc.text,callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+
+  // Customer tier chart
+  const tiers={Gold:0,Silver:0,Bronze:0};
+  DB.customers.forEach(c=>{tiers[getLoyaltyTier(c.total_spent)]++;});
+  charts.cat=new Chart($('custCatChart'),{type:'pie',data:{
+    labels:Object.keys(tiers),
+    datasets:[{data:Object.values(tiers),backgroundColor:['#f59e0b','#60a5fa','#8b5cf6'],borderWidth:0,hoverOffset:6}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:cc.text,font:{family:'Inter'},padding:10,boxWidth:10}}}}});
+
+  // Forecast
+  if($('forecastChart')){
+    charts.forecast=new Chart($('forecastChart'),{type:'line',data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets:[
+        {label:'Projected',data:[68000,72000,75000,80000,84000,89000],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.08)',fill:true,tension:.4,borderDash:[5,5]},
+        {label:'Target',data:[65000,70000,73000,77000,82000,87000],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.05)',fill:true,tension:.4}
+      ]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:cc.text,font:{family:'Inter'}}}},
+      scales:{x:{grid:{color:cc.grid},ticks:{color:cc.text}},y:{grid:{color:cc.grid},ticks:{color:cc.text,callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// CUSTOMERS
+// ═══════════════════════════════════════════════════
+function renderCustomers(){
+  const q=($('cust-search')?.value||'').toLowerCase();
+  const tier=$('cust-filter')?.value||'';
+  let list=DB.customers.filter(c=>{
+    const match=`${c.fname} ${c.lname} ${c.email} ${c.phone}`.toLowerCase().includes(q);
+    const tierMatch=!tier||getLoyaltyTier(c.total_spent)===tier;
+    return match&&tierMatch;
+  });
+  if(!list.length){$('customer-grid').innerHTML='<div class="empty-state"><div class="empty-icon">👥</div><p>No customers found</p></div>';return;}
+  $('customer-grid').innerHTML=list.map(c=>{
+    const tier=getLoyaltyTier(c.total_spent);
+    const pct=getLoyaltyPct(c.total_spent);
+    const cSales=DB.sales.filter(s=>s.customer_id===c.id).length;
+    return`<div class="customer-card" onclick="showCustDetail(${c.id})">
+      <div class="customer-top">
+        <div class="cust-avatar" style="background:${getColor(c.fname)}">${c.fname[0]}${c.lname[0]}</div>
+        <div style="min-width:0">
+          <div class="cust-name">${c.fname} ${c.lname}</div>
+          <div class="cust-email">${c.email}</div>
+        </div>
+        <span class="badge ${getBadgeClass(tier)}" style="margin-left:auto">${tier}</span>
+      </div>
+      <div class="cust-stats">
+        <div><div class="cust-stat-val">${fmt(c.total_spent)}</div><div class="cust-stat-label">Total Spent</div></div>
+        <div><div class="cust-stat-val">${cSales}</div><div class="cust-stat-label">Orders</div></div>
+      </div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--text3);margin-bottom:4px">
+          <span>Loyalty Score</span><span>${pct}%</span>
+        </div>
+        <div class="loyalty-bar"><div class="loyalty-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:12px">
+        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation();editCustomer(${c.id})">✏️ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteCustomer(${c.id})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showCustDetail(id){
+  const c=DB.customers.find(x=>x.id===id);
+  if(!c)return;
+  const cSales=DB.sales.filter(s=>s.customer_id===id);
+  const tier=getLoyaltyTier(c.total_spent);
+  $('cust-detail-body').innerHTML=`
+    <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">
+      <div style="width:60px;height:60px;border-radius:50%;background:${getColor(c.fname)};display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;flex-shrink:0">${c.fname[0]}${c.lname[0]}</div>
+      <div>
+        <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:700">${c.fname} ${c.lname}</div>
+        <div style="color:var(--text2);font-size:.83rem">${c.email} • ${c.phone}</div>
+        <div style="margin-top:6px"><span class="badge ${getBadgeClass(tier)}">${tier} Member</span></div>
+      </div>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px">
+      <div style="background:var(--bg2);padding:12px;border-radius:10px;text-align:center"><div style="font-family:var(--font-head);font-weight:700;font-size:1.1rem">${fmt(c.total_spent)}</div><div style="font-size:.72rem;color:var(--text3)">Total Spent</div></div>
+      <div style="background:var(--bg2);padding:12px;border-radius:10px;text-align:center"><div style="font-family:var(--font-head);font-weight:700;font-size:1.1rem">${cSales.length}</div><div style="font-size:.72rem;color:var(--text3)">Orders</div></div>
+      <div style="background:var(--bg2);padding:12px;border-radius:10px;text-align:center"><div style="font-family:var(--font-head);font-weight:700;font-size:1.1rem">${getLoyaltyPct(c.total_spent)}%</div><div style="font-size:.72rem;color:var(--text3)">Loyalty</div></div>
+    </div>
+    <h4 style="font-family:var(--font-head);font-size:.88rem;margin-bottom:10px">Purchase History</h4>
+    <table><thead><tr><th>Product</th><th>Qty</th><th>Amount</th><th>Date</th></tr></thead><tbody>
+      ${cSales.map(s=>{const p=DB.products.find(x=>x.id===s.product_id)||{name:'?',image:''};
+        return`<tr><td>${p.image} ${p.name}</td><td>${s.qty}</td><td style="color:var(--green)">${fmt(s.total)}</td><td>${s.date}</td></tr>`;
+      }).join('')}
+    </tbody></table>
+  `;
+  openModal('custDetailModal');
+}
+
+function saveCustomer(){
+  const id=parseInt($('cust-edit-id').value||0);
+  const obj={fname:$('cust-fname').value.trim(),lname:$('cust-lname').value.trim(),email:$('cust-email').value.trim(),phone:$('cust-phone').value.trim(),address:$('cust-address').value.trim(),total_spent:0,visits:0,joined:today()};
+  if(!obj.fname||!obj.email){toast('Name and email required','error');return;}
+  if(id){const c=DB.customers.find(x=>x.id===id);Object.assign(c,obj);toast('Customer updated','success');}
+  else{obj.id=Date.now();DB.customers.push(obj);toast('Customer added','success');}
+  saveDB();
+  closeModal('customerModal');
+  renderCustomers();
+}
+
+function editCustomer(id){
+  const c=DB.customers.find(x=>x.id===id);
+  if(!c)return;
+  $('cust-modal-title').textContent='Edit Customer';
+  $('cust-edit-id').value=c.id;
+  $('cust-fname').value=c.fname;$('cust-lname').value=c.lname;
+  $('cust-email').value=c.email;$('cust-phone').value=c.phone;$('cust-address').value=c.address;
+  openModal('customerModal');
+}
+
+function deleteCustomer(id){
+  showConfirm('Delete Customer', 'Are you sure you want to delete this customer? This action cannot be undone.', 'Delete', () => {
+    DB.customers=DB.customers.filter(c=>c.id!==id);
+    saveDB();
+    toast('Customer deleted','info');
+    renderCustomers();
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// PRODUCTS
+// ═══════════════════════════════════════════════════
+function renderProducts(){
+  const q=($('prod-search')?.value||'').toLowerCase();
+  const cat=$('prod-cat')?.value||'';
+  const sf=$('prod-stock-filter')?.value||'';
+  let list=DB.products.filter(p=>{
+    const match=p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q);
+    const catMatch=!cat||p.category===cat;
+    const stockMatch=!sf||(sf==='low'?p.stock<=p.low:p.stock>p.low);
+    return match&&catMatch&&stockMatch;
+  });
+  if(!list.length){$('product-grid').innerHTML='<div class="empty-state"><div class="empty-icon">📦</div><p>No products found</p></div>';return;}
+  $('product-grid').innerHTML=list.map(p=>{
+    const pct=Math.min(100,Math.round(p.stock/100*100));
+    const isLow=p.stock<=p.low;
+    return`<div class="product-card" onclick="editProduct(${p.id})">
+      <div class="product-img">
+        ${p.image.startsWith('http')?`<img src="${p.image}" alt="${p.name}">`:`<span>${p.image}</span>`}
+        ${isLow?`<span class="product-badge">Low Stock</span>`:''}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="product-price">${fmt(p.price)}</div>
+          <span class="badge badge-blue" style="font-size:.65rem">${p.category}</span>
+        </div>
+        <div class="product-stock">Stock: ${p.stock} units • Sold: ${p.sold}</div>
+        <div class="stock-bar"><div class="stock-fill ${isLow?'low':p.stock<30?'mid':''}" style="width:${Math.min(100,p.stock)}%"></div></div>
+        <div style="display:flex;gap:6px;margin-top:10px" onclick="event.stopPropagation()">
+          <button class="btn btn-sm btn-success" onclick="quickRestock(${p.id})">+ Stock</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id})">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveProduct(){
+  const id=parseInt($('prod-edit-id').value||0);
+  const obj={name:$('prod-name').value.trim(),category:$('prod-category').value,price:parseFloat($('prod-price').value)||0,stock:parseInt($('prod-stock').value)||0,low:parseInt($('prod-low').value)||5,image:$('prod-image').value.trim()||'📦',desc:$('prod-desc').value.trim(),sold:0};
+  if(!obj.name||!obj.price){toast('Name and price required','error');return;}
+  if(id){const p=DB.products.find(x=>x.id===id);const sold=p.sold;Object.assign(p,obj);p.sold=sold;toast('Product updated','success');}
+  else{obj.id=Date.now();DB.products.push(obj);toast('Product added','success');}
+  saveDB();
+  closeModal('productModal');
+  renderProducts();
+  renderDashStats();
+}
+
+function editProduct(id){
+  const p=DB.products.find(x=>x.id===id);
+  if(!p)return;
+  $('prod-modal-title').textContent='Edit Product';
+  $('prod-edit-id').value=p.id;
+  $('prod-name').value=p.name;$('prod-category').value=p.category;
+  $('prod-price').value=p.price;$('prod-stock').value=p.stock;
+  $('prod-low').value=p.low;$('prod-image').value=p.image;$('prod-desc').value=p.desc;
+  openModal('productModal');
+}
+
+function deleteProduct(id){
+  showConfirm('Delete Product', 'Are you sure you want to delete this product? All related stock data will be lost.', 'Delete', () => {
+    DB.products=DB.products.filter(p=>p.id!==id);
+    saveDB();
+    toast('Product deleted','info');
+    renderProducts();
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// SALES
+// ═══════════════════════════════════════════════════
+let salesFilter={from:'',to:''};
+function renderSalesStats(){
+  const total=DB.sales.reduce((a,s)=>a+s.total,0);
+  const avg=DB.sales.length?Math.round(total/DB.sales.length):0;
+  const methods={};DB.sales.forEach(s=>methods[s.method]=(methods[s.method]||0)+1);
+  const topMethod=Object.entries(methods).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+  $('sales-stats').innerHTML=`
+    <div class="stat-card accent-green"><div class="stat-icon">💰</div><div class="stat-val">${fmt(total)}</div><div class="stat-label">Total Revenue</div></div>
+    <div class="stat-card accent-blue"><div class="stat-icon">🛒</div><div class="stat-val">${DB.sales.length}</div><div class="stat-label">Total Orders</div></div>
+    <div class="stat-card accent-purple"><div class="stat-icon">📊</div><div class="stat-val">${fmt(avg)}</div><div class="stat-label">Avg Order Value</div></div>
+    <div class="stat-card accent-cyan"><div class="stat-icon">💳</div><div class="stat-val" style="font-size:1rem">${topMethod}</div><div class="stat-label">Top Payment</div></div>
+  `;
+}
+
+function renderSalesTable(){
+  let list=[...DB.sales].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(salesFilter.from)list=list.filter(s=>s.date>=salesFilter.from);
+  if(salesFilter.to)list=list.filter(s=>s.date<=salesFilter.to);
+  if(!list.length){$('sales-table').innerHTML='<div class="empty-state"><div class="empty-icon">🛒</div><p>No sales found</p></div>';return;}
+  $('sales-table').innerHTML=`<table><thead><tr><th>#</th><th>Customer</th><th>Product</th><th>Qty</th><th>Amount</th><th>Method</th><th>Date</th></tr></thead><tbody>
+    ${list.map(s=>{
+      const c=DB.customers.find(x=>x.id===s.customer_id)||{fname:'?',lname:''};
+      const p=DB.products.find(x=>x.id===s.product_id)||{name:'?',image:''};
+      return`<tr>
+        <td style="color:var(--text3)">#${s.id}</td>
+        <td>${c.fname} ${c.lname}</td>
+        <td>${p.image} ${p.name}</td>
+        <td>${s.qty}</td>
+        <td style="font-weight:700;color:var(--green)">${fmt(s.total)}</td>
+        <td><span class="badge badge-purple">${s.method}</span></td>
+        <td>${s.date}</td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+function filterSales(){salesFilter={from:$('sales-from').value,to:$('sales-to').value};renderSalesTable();}
+function clearSalesFilter(){salesFilter={from:'',to:''};$('sales-from').value='';$('sales-to').value='';renderSalesTable();}
+
+function populateSaleForm(){
+  $('sale-customer').innerHTML=DB.customers.map(c=>`<option value="${c.id}">${c.fname} ${c.lname}</option>`).join('');
+  $('sale-product').innerHTML=DB.products.map(p=>`<option value="${p.id}" data-price="${p.price}">${p.image} ${p.name} (${p.stock} in stock)</option>`).join('');
+  $('sale-date').value=today();
+  updateSalePrice();
+}
+
+function updateSalePrice(){
+  const sel=$('sale-product');
+  if(!sel.options.length)return;
+  const price=parseFloat(sel.options[sel.selectedIndex]?.dataset?.price||0);
+  const qty=parseInt($('sale-qty')?.value||1);
+  $('sale-price').value=price;
+  $('sale-total').value=price*qty;
+}
+
+function saveSale(){
+  const prodSel=$('sale-product');
+  const pid=parseInt(prodSel.value);
+  const qty=parseInt($('sale-qty').value)||1;
+  const prod=DB.products.find(x=>x.id===pid);
+  if(!prod){toast('Invalid product','error');return;}
+  if(prod.stock<qty){toast(`Only ${prod.stock} units available`,'error');return;}
+  const sale={id:Date.now(),customer_id:parseInt($('sale-customer').value),product_id:pid,qty,price:prod.price,total:prod.price*qty,method:$('sale-method').value,date:$('sale-date').value};
+  prod.stock-=qty;prod.sold+=qty;
+  const cust=DB.customers.find(x=>x.id===sale.customer_id);
+  if(cust)cust.total_spent+=sale.total;
+  DB.sales.push(sale);
+  saveDB();
+  toast(`Sale recorded — ${fmt(sale.total)}`,'success');
+  closeModal('saleModal');
+  renderSalesTable();
+  renderSalesStats();
+  renderDashStats();
+  renderProducts();
+  if(prod.stock<=prod.low){
+    DB.notifications.unshift({type:'red',text:`${prod.name} low stock after sale (${prod.stock} left)`,time:'Just now'});
+    if(DB.notifications[0]) DB.notifications[0].unread = true;
+    renderNotifs();
+    updateNotifBadge();
+    saveDB();
+    toast(`⚠️ ${prod.name} is low on stock`,'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// AI INSIGHTS
+// ═══════════════════════════════════════════════════
+function generateInsights(){
+  const topSold=[...DB.products].sort((a,b)=>b.sold-a.sold)[0];
+  const declining=[...DB.products].sort((a,b)=>a.sold-b.sold)[0];
+  const dayLabels=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const daySales=Array(7).fill(0);
+  DB.sales.forEach(s=>{daySales[new Date(s.date).getDay()]+=s.total;});
+  const bestDay=dayLabels[daySales.indexOf(Math.max(...daySales))];
+  const needRestock=DB.products.filter(p=>p.stock<=p.low).map(p=>p.name).join(', ')||'None';
+  const topCust=DB.customers.reduce((a,b)=>b.total_spent>a.total_spent?b:a,DB.customers[0]);
+  const totalRev=DB.sales.reduce((a,s)=>a+s.total,0);
+  const avgOrder=Math.round(totalRev/DB.sales.length);
+
+  const insights=[
+    {icon:'🏆',title:'Best Selling Product',text:`<strong>${topSold.name}</strong> leads with <strong>${topSold.sold} units sold</strong>. Consider increasing its stock to meet demand.`,meta:'Updated just now'},
+    {icon:'📉',title:'Declining Product',text:`<strong>${declining.name}</strong> has the lowest sales (${declining.sold} units). Consider a promotion or bundling strategy.`,meta:'Based on all-time data'},
+    {icon:'📅',title:'Best Sales Day',text:`Your peak sales day is <strong>${bestDay}</strong>. Schedule staff and promotions around this day for maximum impact.`,meta:'Weekly pattern analysis'},
+    {icon:'📦',title:'Restock Required',text:`Products needing immediate restock: <strong>${needRestock}</strong>. Delay in restocking could impact revenue.`,meta:'Low stock analysis'},
+    {icon:'👑',title:'Top Customer',text:`<strong>${topCust.fname} ${topCust.lname}</strong> has spent <strong>${fmt(topCust.total_spent)}</strong>. Send them a loyalty reward!`,meta:'Customer analytics'},
+    {icon:'💡',title:'Revenue Insight',text:`Average order value is <strong>${fmt(avgOrder)}</strong>. Try upselling strategies to increase it by 15-20%.`,meta:'Sales optimization'},
+    {icon:'📈',title:'Growth Forecast',text:`Based on current trends, monthly revenue is projected to grow <strong>12-15%</strong> over the next quarter.`,meta:'AI prediction model'},
+    {icon:'🎯',title:'Marketing Suggestion',text:`Your ${topSold.category} category performs best. A targeted campaign in this segment could boost sales by 20%+.`,meta:'Category analysis'},
+  ];
+
+  $('insight-grid').innerHTML=insights.map(i=>`
+    <div class="insight-card">
+      <div class="insight-icon">${i.icon}</div>
+      <div class="insight-title">${i.title}</div>
+      <div class="insight-text">${i.text}</div>
+      <div class="insight-meta">🕐 ${i.meta}</div>
+    </div>
+  `).join('');
+
+  setTimeout(()=>{if($('forecastChart')&&!charts.forecast)drawCharts();},100);
+  toast('AI insights generated','success');
+}
+
+// ═══════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════
+function renderNotifs(){
+  $('notif-list').innerHTML=DB.notifications.slice(0,8).map(n=>`
+    <div class="notif-item" style="${n.unread ? 'border-left:2px solid var(--accent2);padding-left:14px' : ''}">
+      <div class="notif-dot2" style="background:${n.type==='red'?'var(--red)':n.type==='green'?'var(--green)':n.type==='orange'?'var(--orange)':'var(--blue)'}"></div>
+      <div><div class="notif-text">${n.text}</div><div class="notif-time">${n.time}</div></div>
+    </div>
+  `).join('');
+  updateNotifBadge();
+}
+function toggleNotif(){
+  $('notif-panel').classList.toggle('open');
+  renderNotifs();
+  if($('notif-panel').classList.contains('open')) markNotificationsRead();
+}
+function clearNotifs(){
+  DB.notifications=[];
+  $('notif-panel').innerHTML='<div class="notif-header">Notifications</div><div style="padding:20px;text-align:center;color:var(--text3);font-size:.85rem">All clear!</div>';
+  updateNotifBadge();
+  saveDB();
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#notif-panel')&&!e.target.closest('.btn-icon'))
+    $('notif-panel').classList.remove('open');
+});
+
+// ═══════════════════════════════════════════════════
+// CHATBOT
+// ═══════════════════════════════════════════════════
+const CHAT_SUGGESTIONS=['Top selling product','Low stock items','Best customer','Revenue this month','Restocking advice'];
+let chatOpen=false;
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  $('chat-window').classList.toggle('open',chatOpen);
+  if(chatOpen&&!$('chat-messages').children.length)initChat();
+}
+
+function initChat(){
+  renderChatSuggestions();
+  addChatMsg('bot','👋 Hi! I\'m BizAI, your smart business assistant. Ask me anything about your sales, inventory, or customers!');
+}
+
+function renderChatSuggestions(){
+  $('chat-suggestions').innerHTML=CHAT_SUGGESTIONS.map(s=>`<span class="chip" onclick="sendChatMsg('${s}')">${s}</span>`).join('');
+}
+
+function addChatMsg(role,text){
+  const d=document.createElement('div');
+  d.className=`chat-msg ${role}`;
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  $('chat-messages').appendChild(d);
+  $('chat-messages').scrollTop=9999;
+}
+
+function showTyping(){
+  const d=document.createElement('div');
+  d.className='chat-msg bot';d.id='typing';
+  d.innerHTML='<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+  $('chat-messages').appendChild(d);
+  $('chat-messages').scrollTop=9999;
+}
+function removeTyping(){const t=$('typing');if(t)t.remove();}
+
+function getChatResponse(q){
+  const ql=q.toLowerCase();
+  const topSold=[...DB.products].sort((a,b)=>b.sold-a.sold)[0];
+  const lowStock=DB.products.filter(p=>p.stock<=p.low);
+  const topCust=DB.customers.reduce((a,b)=>b.total_spent>a.total_spent?b:a,DB.customers[0]);
+  const totalRev=DB.sales.reduce((a,s)=>a+s.total,0);
+  const monthSales=DB.sales.filter(s=>new Date(s.date).getMonth()===new Date().getMonth()).reduce((a,s)=>a+s.total,0);
+  const daySales=Array(7).fill(0);DB.sales.forEach(s=>{daySales[new Date(s.date).getDay()]+=s.total;});
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const bestDay=days[daySales.indexOf(Math.max(...daySales))];
+
+  if(ql.includes('top sell')||ql.includes('best sell')||ql.includes('most sell'))
+    return`🏆 <strong>${topSold.name}</strong> is your top seller with <strong>${topSold.sold} units sold</strong>. It's in the ${topSold.category} category, priced at ${fmt(topSold.price)}.`;
+  if(ql.includes('low stock')||ql.includes('restock'))
+    return lowStock.length?`⚠️ <strong>${lowStock.length} product(s)</strong> need restocking:<br>${lowStock.map(p=>`• ${p.name} (${p.stock} left)`).join('<br>')}`:`✅ All products are well stocked! Great job.`;
+  if(ql.includes('customer')||ql.includes('who buy'))
+    return`👑 Your best customer is <strong>${topCust.fname} ${topCust.lname}</strong>, who has spent <strong>${fmt(topCust.total_spent)}</strong> across ${DB.customers.length} total customers.`;
+  if(ql.includes('revenue')||ql.includes('sales')||ql.includes('earn'))
+    return`💰 Total revenue: <strong>${fmt(totalRev)}</strong><br>This month: <strong>${fmt(monthSales)}</strong><br>Total orders: <strong>${DB.sales.length}</strong>`;
+  if(ql.includes('best day')||ql.includes('day of week'))
+    return`📅 Your best sales day is <strong>${bestDay}</strong>! Schedule extra promotions and staff on that day.`;
+  if(ql.includes('product')||ql.includes('inventory')||ql.includes('stock'))
+    return`📦 You have <strong>${DB.products.length} products</strong> across ${[...new Set(DB.products.map(p=>p.category))].length} categories. ${lowStock.length} need restocking.`;
+  if(ql.includes('insight')||ql.includes('suggest')||ql.includes('advice'))
+    return`💡 Quick tips:<br>• Promote <strong>${topSold.name}</strong> — it's your winner<br>• Restock <strong>${lowStock.length} items</strong> urgently<br>• ${bestDay} is your peak day — plan ahead!`;
+  if(ql.includes('hello')||ql.includes('hi ')||ql==='hi')
+    return`Hello! 👋 I'm here to help. You can ask about sales, inventory, customers, or get AI recommendations!`;
+  return`🤖 I can help with: top products, low stock, customer insights, revenue, best sales days, and business tips. Try asking one of those!`;
+}
+
+function sendChatMsg(msg){
+  $('chat-input').value=msg;
+  sendChat();
+}
+
+function sendChat(){
+  const msg=$('chat-input').value.trim();
+  if(!msg)return;
+  addChatMsg('user',msg);
+  $('chat-input').value='';
+  showTyping();
+  setTimeout(()=>{removeTyping();addChatMsg('bot',getChatResponse(msg));},900+Math.random()*600);
+}
+
+// ═══════════════════════════════════════════════════
+// GLOBAL SEARCH
+// ═══════════════════════════════════════════════════
+function globalSearch(q){
+  if(!q){return;}
+  // Navigate to most relevant section
+  const ql=q.toLowerCase();
+  if(ql.length<2)return;
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORTS
+// ═══════════════════════════════════════════════════
+function exportSalesCSV(){
+  const rows=['#,Customer,Product,Qty,Amount,Method,Date'];
+  DB.sales.forEach(s=>{
+    const c=DB.customers.find(x=>x.id===s.customer_id)||{fname:'?',lname:''};
+    const p=DB.products.find(x=>x.id===s.product_id)||{name:'?'};
+    rows.push(`${s.id},"${c.fname} ${c.lname}","${p.name}",${s.qty},${s.total},${s.method},${s.date}`);
+  });
+  exportCSV('sales_report.csv',rows);
+  logReport('Sales Report','CSV');
+}
+function exportCustomersCSV(){
+  const rows=['ID,Name,Email,Phone,Total Spent,Tier,Joined'];
+  DB.customers.forEach(c=>rows.push(`${c.id},"${c.fname} ${c.lname}",${c.email},${c.phone},${c.total_spent},${getLoyaltyTier(c.total_spent)},${c.joined}`));
+  exportCSV('customers_report.csv',rows);
+  logReport('Customer Report','CSV');
+}
+function exportInventoryCSV(){
+  const rows=['ID,Name,Category,Price,Stock,Sold,Low Alert'];
+  DB.products.forEach(p=>rows.push(`${p.id},"${p.name}",${p.category},${p.price},${p.stock},${p.sold},${p.low}`));
+  exportCSV('inventory_report.csv',rows);
+  logReport('Inventory Report','CSV');
+}
+function exportInsightsPDF(){
+  const topSold=[...DB.products].sort((a,b)=>b.sold-a.sold)[0];
+  const content=`BizCRM AI Insights Report\nGenerated: ${new Date().toLocaleString()}\n\nTop Selling: ${topSold.name} (${topSold.sold} units)\nTotal Revenue: ${fmt(DB.sales.reduce((a,s)=>a+s.total,0))}\nCustomers: ${DB.customers.length}\nProducts: ${DB.products.length}\nLow Stock Items: ${DB.products.filter(p=>p.stock<=p.low).length}`;
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(content);
+  a.download='ai_insights_report.txt';a.click();
+  toast('AI Insights report downloaded','success');
+  logReport('AI Insights Summary','PDF');
+}
+
+const reportHistory=[];
+function logReport(name,type){
+  reportHistory.unshift({name,type,date:new Date().toLocaleString()});
+  renderReportHistory();
+}
+function renderReportHistory(){
+  if(!$('report-history'))return;
+  if(!reportHistory.length){$('report-history').innerHTML='<div class="empty-state"><div class="empty-icon">📄</div><p>No reports generated yet</p></div>';return;}
+  $('report-history').innerHTML=`<table><thead><tr><th>Report Name</th><th>Type</th><th>Generated At</th></tr></thead><tbody>
+    ${reportHistory.map(r=>`<tr><td>${r.name}</td><td><span class="badge ${r.type==='CSV'?'badge-green':'badge-blue'}">${r.type}</span></td><td style="color:var(--text2)">${r.date}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+function init(){
+  // Date
+  applyTheme();
+  $('dash-date').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  showDashboardSkeletons();
+  updateNotifBadge();
+
+  // Reset modals
+  document.querySelectorAll('.modal-overlay').forEach(m=>{
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+  });
+
+  // Add button handlers
+  $('customerModal').addEventListener('show',()=>{$('cust-modal-title').textContent='Add Customer';$('cust-edit-id').value='';['cust-fname','cust-lname','cust-email','cust-phone','cust-address'].forEach(id=>$(id).value='');});
+
+  // Render everything
+  setTimeout(()=>{
+    renderDashStats();
+    renderLowStockTable();
+    renderRecentTx();
+    renderCustomers();
+    renderProducts();
+    renderSalesTable();
+    renderSalesStats();
+    renderReportHistory();
+    renderNotifs();
+  }, 320);
+
+  // Populate sale form dropdowns
+  const saleModal=$('saleModal');
+  saleModal.addEventListener('click',()=>{});
+  document.querySelectorAll('[onclick*="openModal(\'saleModal\')"]').forEach(btn=>{
+    btn.addEventListener('click',populateSaleForm);
+  });
+
+  // Intercept sale modal open
+  const origOpen=window.openModal;
+  window.openModal=function(id){
+    if(id==='saleModal')populateSaleForm();
+    if(id==='customerModal'&&!$('cust-edit-id').value){$('cust-modal-title').textContent='Add Customer';['cust-fname','cust-lname','cust-email','cust-phone','cust-address'].forEach(el=>$(el).value='');}
+    if(id==='productModal'&&!$('prod-edit-id').value){$('prod-modal-title').textContent='Add Product';['prod-name','prod-price','prod-stock','prod-low','prod-image','prod-desc'].forEach(el=>$(el).value='');}
+    origOpen(id);
+  };
+
+  setTimeout(drawCharts,420);
+  setTimeout(()=>{
+    const low = DB.products.filter(p=>p.stock<=p.low);
+    const top = getTopProduct();
+    if(low.length) pushNotification('orange', `${low[0].name} is still below preferred stock threshold`, 'Live just now');
+    else pushNotification('blue', `${top.name} continues to lead the product leaderboard`, 'Live just now');
+  }, 2500);
+  setInterval(()=>{
+    const low = DB.products.filter(p=>p.stock<=p.low);
+    const target = getRevenueTargetProgress();
+    if(low.length && Math.random() > 0.45){
+      const item = low[Math.floor(Math.random()*low.length)];
+      pushNotification('red', `${item.name} still needs replenishment (${item.stock} left)`, 'Moments ago');
+    } else {
+      pushNotification('blue', `Revenue target is now ${target.pct}% complete for the month`, 'Moments ago');
+    }
+    renderActivityFeed();
+  }, 45000);
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

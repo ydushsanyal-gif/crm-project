@@ -1,0 +1,1247 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizCRM — Customer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--bg2:#18181b;--bg3:#27272a;
+  --card:rgba(24,24,27,0.6);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+  --primary:#6366f1;--primary-glow:rgba(99,102,241,0.3);
+  --accent:#06b6d4;--accent-glow:rgba(6,182,212,0.3);
+  --green:#22c55e;--red:#f43f5e;--orange:#f59e0b;
+  --radius:16px;--shadow:0 16px 40px -8px rgba(0,0,0,.5);
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+  --font-head:'Plus Jakarta Sans',sans-serif;--font-body:'Inter',sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f8fafc;--bg2:#f1f5f9;--bg3:#e2e8f0;
+  --card:rgba(255,255,255,0.85);
+  --border:rgba(0,0,0,0.06);--border2:rgba(0,0,0,0.1);
+  --text:#0f172a;--text2:#64748b;--text3:#94a3b8;
+  --primary:#4f46e5;--primary-glow:rgba(79,70,229,0.2);
+  --shadow:0 8px 32px -4px rgba(0,0,0,.1);
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:var(--font-body);background:var(--bg);color:var(--text);
+  background-image:radial-gradient(circle at 15% 50%,rgba(99,102,241,.06),transparent 25%),
+    radial-gradient(circle at 85% 30%,rgba(6,182,212,.06),transparent 25%);
+  transition:background var(--transition),color var(--transition);
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+.app-layout{display:flex;height:100vh;overflow:hidden}
+#sidebar{
+  width:260px;height:100vh;background:var(--card);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;
+  transition:transform var(--transition),background var(--transition);
+}
+.sidebar-logo{
+  padding:22px 20px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--font-head);font-weight:800;font-size:1.15rem;letter-spacing:-.5px;
+}
+.logo-icon{width:40px;height:40px;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:0 8px 16px var(--primary-glow)}
+.logo-sub{font-size:.62rem;font-weight:700;background:var(--accent);color:#fff;padding:2px 6px;border-radius:99px;margin-left:4px;vertical-align:middle}
+.sidebar-nav{flex:1;padding:10px 0;overflow-y:auto;min-height:0}
+.nav-section{font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:12px 20px 4px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:13px;padding:12px 20px;margin:2px 10px;border-radius:11px;cursor:pointer;font-size:.92rem;font-weight:600;color:var(--text2);transition:all var(--transition)}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);transform:translateX(3px)}
+.nav-item.active{background:linear-gradient(135deg,var(--primary-glow),transparent);color:var(--primary);border:1px solid rgba(99,102,241,.18)}
+.nav-icon{font-size:1.05rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;padding:2px 6px;border-radius:99px;min-width:20px;text-align:center}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border);flex-shrink:0}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--bg3);margin-bottom:10px}
+.user-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent))}
+.user-name{font-size:.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:.7rem;color:var(--text3)}
+.btn-logout{width:100%;padding:9px;border-radius:10px;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.2);color:var(--red);font-size:.84rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all .2s}
+.btn-logout:hover{background:var(--red);color:#fff}
+.main-wrapper{margin-left:260px;display:flex;flex-direction:column;height:100vh;overflow:hidden;flex:1}
+header{padding:0 22px;height:62px;min-height:62px;display:flex;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);position:sticky;top:0;z-index:50;transition:background var(--transition)}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-page-title{font-family:var(--font-head);font-size:1.1rem;font-weight:700}
+.header-right{display:flex;align-items:center;gap:10px}
+.search-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:7px 13px;width:200px}
+[data-theme="light"] .search-box{background:rgba(0,0,0,.03)}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-size:.86rem;width:100%;font-family:var(--font-body)}
+.search-box input::placeholder{color:var(--text3)}
+.cart-btn{display:flex;align-items:center;gap:6px;background:var(--primary);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:.85rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all .2s;box-shadow:0 4px 12px var(--primary-glow)}
+.cart-btn:hover{background:#818cf8;transform:translateY(-1px)}
+.cart-btn-badge{background:#fff;color:var(--primary);border-radius:99px;font-size:.66rem;font-weight:800;padding:1px 5px;min-width:17px;text-align:center}
+.theme-toggle{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--text2);transition:all .2s}
+.theme-toggle:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.content{flex:1;overflow-y:auto;padding:22px}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-title-block .title{font-family:var(--font-head);font-size:1.35rem;font-weight:800}
+.page-title-block .subtitle{color:var(--text2);font-size:.86rem;margin-top:3px}
+.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.form-control{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:8px 13px;color:var(--text);font-family:var(--font-body);font-size:.86rem;outline:none;transition:all .2s}
+[data-theme="light"] .form-control{background:rgba(0,0,0,.03)}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.form-control option{background:var(--bg2)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .3s ease;backdrop-filter:blur(8px)}
+.product-card:hover{transform:translateY(-5px);border-color:rgba(99,102,241,.3);box-shadow:0 16px 32px rgba(0,0,0,.3)}
+.product-img{height:150px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.02);font-size:3.5rem;border-bottom:1px solid var(--border);position:relative;cursor:pointer;overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:cover}
+.stock-pill{position:absolute;top:8px;right:8px;font-size:.62rem;font-weight:700;padding:3px 7px;border-radius:99px}
+.in-stock-pill{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.low-stock-pill{background:rgba(245,158,11,.15);color:var(--orange);border:1px solid rgba(245,158,11,.3)}
+.out-stock-pill{background:rgba(244,63,94,.15);color:var(--red);border:1px solid rgba(244,63,94,.3)}
+.wish-btn{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.5);border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.wish-btn:hover{background:rgba(0,0,0,.8);transform:scale(1.1)}
+.wish-btn.wishlisted{color:var(--red)}
+.product-body{padding:13px}
+.product-name{font-family:var(--font-head);font-weight:700;font-size:.88rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-cat{font-size:.68rem;color:var(--text3);margin-bottom:6px}
+.product-desc{font-size:.76rem;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;line-height:1.5}
+.product-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.product-price{font-family:var(--font-head);font-size:1rem;font-weight:800;color:var(--green)}
+.btn-add{background:var(--primary);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:.76rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all .2s;white-space:nowrap}
+.btn-add:hover{background:#818cf8;transform:scale(1.05)}
+.btn-add:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;transform:none}
+.qty-ctrl{display:flex;align-items:center;gap:5px}
+.qty-btn{width:25px;height:25px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.qty-btn:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+.qty-num{min-width:20px;text-align:center;font-weight:700;font-size:.86rem}
+.cart-empty{text-align:center;padding:60px 20px}
+.cart-empty-icon{font-size:3.2rem;margin-bottom:12px;opacity:.4}
+.cart-wrap{display:grid;grid-template-columns:1fr 310px;gap:20px;align-items:start}
+.cart-list{display:flex;flex-direction:column;gap:10px}
+.cart-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;display:flex;align-items:center;gap:12px;transition:all .2s;backdrop-filter:blur(8px)}
+.cart-item:hover{border-color:rgba(99,102,241,.2)}
+.cart-item-icon{font-size:2rem;flex-shrink:0;width:42px;text-align:center}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-weight:700;font-size:.88rem;margin-bottom:2px}
+.cart-item-price{font-size:.78rem;color:var(--text2)}
+.cart-item-total{font-family:var(--font-head);font-weight:800;color:var(--green);font-size:.92rem;margin-left:auto;white-space:nowrap}
+.btn-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.92rem;padding:4px;transition:color .2s;flex-shrink:0}
+.btn-remove:hover{color:var(--red)}
+.cart-summary{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;backdrop-filter:blur(8px);position:sticky;top:22px}
+.summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:.86rem;color:var(--text2);border-bottom:1px solid var(--border)}
+.summary-row:last-of-type{border-bottom:none;font-weight:800;color:var(--text);font-size:.98rem;padding-top:9px}
+.order-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;backdrop-filter:blur(8px);transition:all .2s}
+.order-card:hover{border-color:rgba(99,102,241,.2)}
+.order-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.order-id{font-family:var(--font-head);font-weight:700;font-size:.93rem}
+.order-meta{font-size:.76rem;color:var(--text3);margin-top:2px}
+.order-items-list{display:flex;flex-direction:column;gap:6px}
+.order-item-row{display:flex;align-items:center;gap:10px;font-size:.83rem;padding:6px;background:rgba(255,255,255,.02);border-radius:8px}
+.order-footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text2)}
+.profile-hero{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:flex;align-items:center;gap:18px;margin-bottom:16px;backdrop-filter:blur(8px)}
+.profile-avatar{width:66px;height:66px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:0 8px 24px var(--primary-glow)}
+.profile-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
+.pstat{background:var(--bg3);padding:10px;border-radius:10px;text-align:center}
+.pstat-val{font-family:var(--font-head);font-weight:800;font-size:1rem}
+.pstat-lbl{font-size:.66rem;color:var(--text3);margin-top:2px}
+.loyalty-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(8px);margin-bottom:16px}
+.tier-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:.86rem;margin-bottom:12px}
+.tier-gold{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.3)}
+.tier-silver{background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.3)}
+.tier-bronze{background:rgba(180,83,9,.12);color:#b45309;border:1px solid rgba(180,83,9,.3)}
+.loyalty-bar-bg{background:var(--bg3);border-radius:99px;height:8px;overflow:hidden;margin:10px 0 5px}
+.loyalty-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .6s ease}
+.loyalty-legend{font-size:.73rem;color:var(--text3);display:flex;justify-content:space-between}
+.perks-grid{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+.perk-item{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-size:.8rem}
+.wishlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.badge{font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:99px}
+.badge-blue{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.badge-green{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.badge-orange{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.2)}
+.badge-purple{background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.2)}
+.badge-red{background:rgba(244,63,94,.12);color:var(--red);border:1px solid rgba(244,63,94,.2)}
+.badge-cyan{background:rgba(6,182,212,.12);color:var(--accent);border:1px solid rgba(6,182,212,.2)}
+.btn{padding:9px 17px;border:none;border-radius:10px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 12px var(--primary-glow)}
+.btn-primary:hover{background:#818cf8;transform:translateY(-1px)}
+.btn-secondary{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:rgba(255,255,255,.1)}
+.btn-danger{background:rgba(244,63,94,.1);color:var(--red);border:1px solid rgba(244,63,94,.2)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-lg{padding:12px 24px;font-size:.93rem}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:all .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px;width:92%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.6);transform:translateY(14px);transition:transform .25s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:var(--font-head);font-size:1.02rem;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:4px 8px;border-radius:6px;transition:all .2s}
+.modal-close:hover{background:var(--bg3);color:var(--text)}
+.modal-body{padding:18px 22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.form-group{margin-bottom:13px}
+.form-group label{display:block;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:5px}
+.form-control-modal{width:100%;background:rgba(0,0,0,.18);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:.88rem;outline:none;transition:all .2s}
+[data-theme="light"] .form-control-modal{background:rgba(0,0,0,.04)}
+.form-control-modal:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.form-control-modal::placeholder{color:var(--text3)}
+/* Payment gateway styles */
+.payment-method-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pm-tab{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text2);transition:all .2s}
+.pm-tab:hover{border-color:var(--primary);color:var(--text)}
+.pm-tab.active{border-color:var(--primary);background:var(--primary-glow);color:var(--primary)}
+.payment-fields{display:none}
+.payment-fields.active{display:block;animation:fadeIn .2s ease}
+.upi-qr{text-align:center;padding:18px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:12px;margin-bottom:12px}
+.qr-box{font-size:4rem;margin:10px 0;letter-spacing:2px}
+.success-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:all .3s}
+.success-overlay.show{opacity:1;pointer-events:all}
+.success-box{background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:42px 34px;text-align:center;max-width:370px;width:90%;box-shadow:0 32px 80px rgba(0,0,0,.6);transform:scale(.9);transition:transform .3s}
+.success-overlay.show .success-box{transform:scale(1)}
+.success-icon{font-size:3.6rem;margin-bottom:14px;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.success-title{font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:8px}
+.success-msg{color:var(--text2);font-size:.86rem;line-height:1.6}
+.empty-state{text-align:center;padding:55px 20px;color:var(--text2)}
+.empty-icon{font-size:3rem;margin-bottom:10px;opacity:.4}
+/* Help & Support styles */
+.support-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.support-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(8px);text-align:center;transition:all .2s}
+.support-card:hover{border-color:rgba(99,102,241,.3);transform:translateY(-3px)}
+.support-icon{font-size:2.2rem;margin-bottom:10px}
+.support-title{font-family:var(--font-head);font-weight:700;font-size:.98rem;margin-bottom:4px}
+.support-desc{font-size:.8rem;color:var(--text2);line-height:1.5}
+.ticket-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;backdrop-filter:blur(8px)}
+/* Delete account */
+.danger-zone{background:rgba(244,63,94,.04);border:1px solid rgba(244,63,94,.15);border-radius:var(--radius);padding:20px;margin-top:16px}
+.danger-zone h4{font-family:var(--font-head);color:var(--red);margin-bottom:8px;font-size:.95rem}
+/* Toast */
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:.82rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:all;min-width:190px;transition:all .3s;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{border-color:rgba(34,197,94,.3);color:var(--green)}
+.toast.error{border-color:rgba(244,63,94,.3);color:var(--red)}
+.toast.info{border-color:rgba(99,102,241,.3);color:#818cf8}
+/* Spinner */
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Responsive */
+@media(max-width:900px){.cart-wrap{grid-template-columns:1fr}.support-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  .main-wrapper{margin-left:0}
+  .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:none}
+  .sidebar-overlay.active{display:block}
+  #menu-btn{display:flex !important}
+  .search-box{width:160px}
+  .modal-body{padding:18px 20px}
+  .modal-header{padding:16px 20px}
+}
+@media(max-width:540px){
+  .search-box{display:none}
+  header{padding:0 14px}
+  .content{padding:14px}
+  .shop-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .product-img{height:130px;font-size:2.8rem}
+  .cart-btn .cart-btn-text{display:none}
+  .cart-btn{padding:8px 11px}
+  .page-header{margin-bottom:14px}
+  .filter-row{gap:8px}
+  .modal{border-radius:14px;width:96%}
+  .loyalty-banner{flex-direction:column;gap:10px;text-align:center}
+  .profile-stats-row{grid-template-columns:1fr 1fr;gap:8px}
+  #orders-list{overflow-x:auto}
+}
+@media(max-width:360px){
+  .shop-grid{grid-template-columns:1fr 1fr}
+  .content{padding:10px}
+  header{height:54px;min-height:54px}
+}
+/* Premium customer override */
+:root{
+  --bg:#07111f;
+  --bg2:#0d1728;
+  --bg3:#122039;
+  --card:rgba(10,23,44,.72);
+  --border:rgba(148,163,184,.18);
+  --border2:rgba(191,219,254,.35);
+  --text:#eff6ff;
+  --text2:#bfd2eb;
+  --text3:#7f94b3;
+  --primary:#3b82f6;
+  --primary-glow:rgba(59,130,246,.28);
+  --accent:#22d3ee;
+  --accent-glow:rgba(34,211,238,.2);
+  --shadow:0 28px 60px rgba(8,15,30,.35);
+  --font-head:'Sora',sans-serif;
+  --font-body:'Manrope',sans-serif;
+}
+[data-theme="light"]{
+  --bg:#eff6ff;
+  --bg2:#ffffff;
+  --bg3:#dbeafe;
+  --card:rgba(255,255,255,.78);
+  --border:rgba(71,85,105,.12);
+  --border2:rgba(59,130,246,.18);
+  --text:#10233f;
+  --text2:#4e6483;
+  --text3:#7d91ad;
+  --primary:#2563eb;
+  --primary-glow:rgba(37,99,235,.16);
+  --shadow:0 24px 50px rgba(112,144,176,.16);
+}
+body{
+  background:
+    radial-gradient(circle at 12% 22%, rgba(59,130,246,.16), transparent 24%),
+    radial-gradient(circle at 84% 18%, rgba(34,211,238,.14), transparent 22%),
+    linear-gradient(165deg, rgba(7,17,31,.98), rgba(12,25,44,.96) 52%, rgba(7,17,31,1));
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(circle at 12% 22%, rgba(59,130,246,.12), transparent 24%),
+    radial-gradient(circle at 84% 18%, rgba(34,211,238,.12), transparent 22%),
+    linear-gradient(180deg, #f8fbff, #eef5ff 62%, #e7f0fc);
+}
+#sidebar,
+header,
+.product-card,
+.cart-item,
+.cart-summary,
+.order-card,
+.profile-hero,
+.loyalty-card,
+.support-card,
+.ticket-form,
+.modal,
+.support-card,
+.product-card,
+.order-card,
+.wishlist-grid .product-card{
+  box-shadow:var(--shadow);
+}
+.search-box,
+.theme-toggle,
+.form-control,
+.form-control-modal{
+  background:rgba(148,163,184,.08);
+}
+.cart-btn,
+.btn-primary,
+.btn-add{
+  background:linear-gradient(135deg, var(--primary), #60a5fa);
+}
+.cart-btn:hover,
+.btn-primary:hover,
+.btn-add:hover{
+  background:linear-gradient(135deg, #60a5fa, var(--primary));
+}
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+<div class="app-layout">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🛍️</div>
+    <span>BizCRM<span class="logo-sub">Shop</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Store</div>
+    <div class="nav-item active" data-section="shop" onclick="navigate(this)"><span class="nav-icon">🛍️</span> Shop</div>
+    <div class="nav-item" data-section="wishlist" onclick="navigate(this)"><span class="nav-icon">❤️</span> Wishlist</div>
+    <div class="nav-section">My Account</div>
+    <div class="nav-item" data-section="cart" onclick="navigate(this)">
+      <span class="nav-icon">🛒</span> My Cart
+      <span class="nav-badge" id="sidebar-cart-badge" style="display:none">0</span>
+    </div>
+    <div class="nav-item" data-section="orders" onclick="navigate(this)"><span class="nav-icon">📦</span> My Orders</div>
+    <div class="nav-item" data-section="profile" onclick="navigate(this)"><span class="nav-icon">👤</span> My Profile</div>
+    <div class="nav-section">Help</div>
+    <div class="nav-item" data-section="support" onclick="navigate(this)"><span class="nav-icon">🆘</span> Help & Support</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="sb-avatar">?</div>
+      <div style="min-width:0">
+        <div class="user-name" id="sb-name">Customer</div>
+        <div class="user-role" id="sb-email">—</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">⬅ Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrapper">
+  <header>
+    <div class="header-left">
+      <button id="menu-btn" style="display:none;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:1rem;color:var(--text)" onclick="toggleSidebar()">☰</button>
+      <div class="header-page-title" id="page-title">🛍️ Shop</div>
+    </div>
+    <div class="header-right">
+      <div class="search-box">
+        <span style="color:var(--text3)">🔍</span>
+        <input type="text" id="search-input" placeholder="Search products…" oninput="onSearch(this.value)">
+      </div>
+      <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+      <button class="cart-btn" onclick="goTo('cart')">🛒 <span class="cart-btn-text">Cart </span><span class="cart-btn-badge" id="header-badge">0</span></button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- SHOP -->
+    <div class="section active" id="sec-shop">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="title">Welcome to the Store 🛍️</div>
+          <div class="subtitle" id="shop-subtitle">Browse our latest collection</div>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select class="form-control" id="cat-filter" onchange="renderShop()" style="max-width:155px">
+          <option value="">All Categories</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Footwear">Footwear</option>
+          <option value="Other">Other</option>
+        </select>
+        <select class="form-control" id="sort-filter" onchange="renderShop()" style="max-width:175px">
+          <option value="popular">Most Popular</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+      <div class="shop-grid" id="shop-grid"><div class="spinner"></div></div>
+    </div>
+
+    <!-- WISHLIST -->
+    <div class="section" id="sec-wishlist">
+      <div class="page-header">
+        <div class="page-title-block"><div class="title">❤️ My Wishlist</div><div class="subtitle">Saved for later</div></div>
+        <button class="btn btn-danger" onclick="clearWishlist()">Clear All</button>
+      </div>
+      <div class="wishlist-grid" id="wishlist-grid"></div>
+    </div>
+
+    <!-- CART -->
+    <div class="section" id="sec-cart">
+      <div class="page-header">
+        <div class="page-title-block"><div class="title">🛒 My Cart</div><div class="subtitle" id="cart-subtitle">Review your items</div></div>
+        <button class="btn btn-danger" onclick="clearCart()">🗑️ Clear Cart</button>
+      </div>
+      <div id="cart-content"></div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="section" id="sec-orders">
+      <div class="page-header">
+        <div class="page-title-block"><div class="title">📦 My Orders</div><div class="subtitle">Your purchase history</div></div>
+        <button class="btn btn-secondary" onclick="loadOrders()">↻ Refresh</button>
+      </div>
+      <div id="orders-content"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="section" id="sec-profile">
+      <div class="page-header">
+        <div class="page-title-block"><div class="title">👤 My Profile</div><div class="subtitle">Account & loyalty status</div></div>
+        <button class="btn btn-secondary" onclick="openModal('editProfileModal')">✏️ Edit Profile</button>
+      </div>
+      <div id="profile-content"></div>
+    </div>
+
+    <!-- HELP & SUPPORT -->
+    <div class="section" id="sec-support">
+      <div class="page-header">
+        <div class="page-title-block"><div class="title">🆘 Help & Support</div><div class="subtitle">We're here to help you</div></div>
+      </div>
+      <div class="support-grid">
+        <div class="support-card">
+          <div class="support-icon">📦</div>
+          <div class="support-title">Track Orders</div>
+          <div class="support-desc">View real-time status of your orders and estimated delivery timelines.</div>
+          <button class="btn btn-primary" style="margin-top:14px;width:100%;justify-content:center" onclick="goTo('orders')">View Orders</button>
+        </div>
+        <div class="support-card">
+          <div class="support-icon">🔄</div>
+          <div class="support-title">Returns & Refunds</div>
+          <div class="support-desc">Easy 7-day return policy. Raise a return request through the ticket form below.</div>
+          <button class="btn btn-secondary" style="margin-top:14px;width:100%;justify-content:center" onclick="document.getElementById('ticket-subject').value='Return/Refund Request';document.getElementById('ticket-subject').scrollIntoView({behavior:'smooth'})">Raise Request</button>
+        </div>
+        <div class="support-card">
+          <div class="support-icon">💳</div>
+          <div class="support-title">Payment Issues</div>
+          <div class="support-desc">Having trouble with a payment? Contact us and we'll resolve it within 24 hours.</div>
+          <button class="btn btn-secondary" style="margin-top:14px;width:100%;justify-content:center" onclick="document.getElementById('ticket-subject').value='Payment Issue';document.getElementById('ticket-subject').scrollIntoView({behavior:'smooth'})">Get Help</button>
+        </div>
+        <div class="support-card">
+          <div class="support-icon">📞</div>
+          <div class="support-title">Contact Us</div>
+          <div class="support-desc">Reach us at support@bizcrm.com or call +91 98765 43210 (Mon–Sat, 9AM–6PM).</div>
+          <button class="btn btn-secondary" style="margin-top:14px;width:100%;justify-content:center" onclick="toast('Opening email client…','info')">Email Us</button>
+        </div>
+      </div>
+      <div class="ticket-form">
+        <h3 style="font-family:var(--font-head);font-weight:700;margin-bottom:6px">📩 Submit a Support Ticket</h3>
+        <p style="font-size:.82rem;color:var(--text2);margin-bottom:18px">We typically respond within 24 hours on business days.</p>
+        <div id="ticket-success" style="display:none;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:12px;font-size:.84rem;color:var(--green);margin-bottom:14px">✅ Ticket submitted! We'll get back to you within 24 hours.</div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input class="form-control-modal" id="ticket-subject" placeholder="e.g. Order not delivered" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea class="form-control-modal" id="ticket-message" placeholder="Describe your issue in detail…" rows="4" style="width:100%;resize:vertical;min-height:100px"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitTicket()">📨 Submit Ticket</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3>🛒 Checkout</h3>
+      <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="checkout-items" style="margin-bottom:14px"></div>
+      <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:11px 15px;margin-bottom:16px;display:flex;justify-content:space-between;font-weight:700">
+        <span>Grand Total</span>
+        <span id="checkout-total" style="color:var(--green)">₹0</span>
+      </div>
+      <div class="form-group">
+        <label>Delivery Address</label>
+        <input class="form-control-modal" id="checkout-address" placeholder="Enter your full delivery address" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <div class="payment-method-tabs">
+          <div class="pm-tab active" onclick="selectPayMethod('UPI',this)">📱 UPI</div>
+          <div class="pm-tab" onclick="selectPayMethod('Card',this)">💳 Card</div>
+          <div class="pm-tab" onclick="selectPayMethod('NetBanking',this)">🏦 Net Banking</div>
+          <div class="pm-tab" onclick="selectPayMethod('Cash on Delivery',this)">💵 COD</div>
+        </div>
+        <input type="hidden" id="checkout-method" value="UPI">
+        <!-- UPI -->
+        <div class="payment-fields active" id="pay-upi">
+          <div class="upi-qr">
+            <div style="font-size:.82rem;color:var(--text2);margin-bottom:8px">Scan QR or pay to UPI ID</div>
+            <div class="qr-box">▓▓▓▓<br>▓  ▓<br>▓▓▓▓</div>
+            <div style="font-size:.88rem;font-weight:700;color:var(--primary);margin-top:6px">bizcrm@upi</div>
+          </div>
+          <input class="form-control-modal" id="upi-id" placeholder="Or enter your UPI ID (e.g. you@upi)" style="width:100%">
+        </div>
+        <!-- Card -->
+        <div class="payment-fields" id="pay-card">
+          <div class="form-group"><label>Card Number</label><input class="form-control-modal" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" style="width:100%" oninput="this.value=this.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim()"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-group"><label>Expiry</label><input class="form-control-modal" id="card-expiry" placeholder="MM/YY" maxlength="5" style="width:100%"></div>
+            <div class="form-group"><label>CVV</label><input class="form-control-modal" id="card-cvv" placeholder="•••" maxlength="3" type="password" style="width:100%"></div>
+          </div>
+          <div class="form-group"><label>Name on Card</label><input class="form-control-modal" id="card-name" placeholder="Full name" style="width:100%"></div>
+        </div>
+        <!-- Net Banking -->
+        <div class="payment-fields" id="pay-netbanking">
+          <div class="form-group">
+            <label>Select Bank</label>
+            <select class="form-control-modal" id="nb-bank" style="width:100%">
+              <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option>
+              <option>Axis Bank</option><option>Kotak Mahindra</option><option>Punjab National Bank</option>
+            </select>
+          </div>
+          <div style="font-size:.8rem;color:var(--text2);padding:10px;background:rgba(255,255,255,.02);border-radius:8px">You will be redirected to your bank's secure payment page.</div>
+        </div>
+        <!-- COD -->
+        <div class="payment-fields" id="pay-cod">
+          <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:13px;font-size:.83rem;color:var(--text2)">
+            💵 <strong style="color:var(--text)">Cash on Delivery</strong> — Pay in cash when your order arrives. ₹40 COD fee applies.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('checkoutModal')">Cancel</button>
+      <button class="btn btn-primary btn-lg" id="place-order-btn" onclick="placeOrder()">✅ Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-overlay" id="quickModal">
+  <div class="modal" style="max-width:390px">
+    <div class="modal-header">
+      <h3 id="qv-title">Product</h3>
+      <button class="modal-close" onclick="closeModal('quickModal')">✕</button>
+    </div>
+    <div class="modal-body" id="qv-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('quickModal')">Close</button>
+      <button class="btn btn-primary" id="qv-cart-btn">+ Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <h3>✏️ Edit Profile</h3>
+      <button class="modal-close" onclick="closeModal('editProfileModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Full Name</label><input class="form-control-modal" id="ep-name" placeholder="Your Name" style="width:100%"></div>
+      <div class="form-group"><label>Phone</label><input class="form-control-modal" id="ep-phone" placeholder="+91 99999 99999" style="width:100%"></div>
+      <div class="form-group"><label>Address</label><input class="form-control-modal" id="ep-address" placeholder="City, State" style="width:100%"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('editProfileModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE ACCOUNT MODAL -->
+<div class="modal-overlay" id="deleteAccountModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <h3 style="color:var(--red)">⚠️ Delete Account</h3>
+      <button class="modal-close" onclick="closeModal('deleteAccountModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);font-size:.86rem;margin-bottom:16px;line-height:1.6">This action is <strong style="color:var(--red)">permanent and irreversible</strong>. All your account data will be deleted. Your order history will be preserved for accounting purposes.</p>
+      <div class="form-group"><label>Confirm Your Password</label><input class="form-control-modal" id="delete-pass" type="password" placeholder="Enter your password to confirm" style="width:100%"></div>
+      <div id="delete-error" style="display:none;color:var(--red);font-size:.8rem;margin-top:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('deleteAccountModal')">Cancel</button>
+      <button class="btn btn-danger" id="delete-account-btn" onclick="confirmDeleteAccount()">🗑️ Delete My Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Order Placed!</div>
+    <div class="success-msg" id="success-msg">Your order has been confirmed.</div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:22px">
+      <button class="btn btn-primary" onclick="closeSuccess();goTo('orders')">View Orders</button>
+      <button class="btn btn-secondary" onclick="closeSuccess();goTo('shop')">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────
+const API = '';
+let TOKEN = localStorage.getItem('customer_token');
+let ME    = JSON.parse(localStorage.getItem('customer_user') || 'null');
+
+// ─── AUTH GUARD ───────────────────────────────
+if (!TOKEN) { window.location.href = '/login?portal=customer'; }
+
+// ─── THEME ───────────────────────────────────
+let isDark = (localStorage.getItem('cust_theme') || 'dark') === 'dark';
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-toggle-btn').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('cust_theme', isDark ? 'dark' : 'light');
+}
+function toggleTheme() { isDark = !isDark; applyTheme(); }
+applyTheme();
+
+// ─── API HELPER ───────────────────────────────
+async function apiFetch(url, options = {}) {
+  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN };
+  const r = await fetch(API + url, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+  if (r.status === 401 || r.status === 422) { localStorage.removeItem('customer_token'); localStorage.removeItem('customer_user'); window.location.href = '/login?portal=customer'; }
+  return r.json();
+}
+
+// ─── PRODUCTS ────────────────────────────────
+let PRODUCTS = [];
+async function loadProducts() {
+  try {
+    const res = await apiFetch('/api/products');
+    if (res.status === 'success') PRODUCTS = res.data.products || [];
+    else PRODUCTS = [];
+  } catch(e) { PRODUCTS = []; }
+}
+
+// ─── STATE (per-customer keys) ────────────────
+const CID = ME ? ME.id : 'guest';
+let cart      = JSON.parse(localStorage.getItem(`cart_${CID}`)      || '[]');
+let wishlist  = JSON.parse(localStorage.getItem(`wish_${CID}`)      || '[]');
+
+// ─── HELPERS ─────────────────────────────────
+const $   = id => document.getElementById(id);
+const fmt = n  => '₹' + Number(n).toLocaleString('en-IN');
+const tier = s => s >= 15000 ? 'Gold' : s >= 7000 ? 'Silver' : 'Bronze';
+
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = ({ success: '✅', error: '❌', info: 'ℹ️' }[type] || '') + ' ' + msg;
+  $('toast-container').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; setTimeout(() => el.remove(), 400); }, 3200);
+}
+
+function openModal(id)  { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+function persist() {
+  localStorage.setItem(`cart_${CID}`, JSON.stringify(cart));
+  localStorage.setItem(`wish_${CID}`, JSON.stringify(wishlist));
+  updateBadges();
+}
+
+// ─── NAVIGATION ──────────────────────────────
+const PAGE_TITLES = { shop:'🛍️ Shop', wishlist:'❤️ Wishlist', cart:'🛒 My Cart', orders:'📦 My Orders', profile:'👤 My Profile', support:'🆘 Help & Support' };
+
+function navigate(el) {
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  const sec = el.dataset.section;
+  $(`sec-${sec}`).classList.add('active');
+  $('page-title').textContent = PAGE_TITLES[sec] || sec;
+  if (sec === 'shop')     renderShop();
+  if (sec === 'wishlist') renderWishlist();
+  if (sec === 'cart')     renderCart();
+  if (sec === 'orders')   loadOrders();
+  if (sec === 'profile')  loadProfile();
+  closeSidebar();
+}
+
+function goTo(sec) { const el = document.querySelector(`[data-section="${sec}"]`); if (el) navigate(el); }
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebar-overlay').classList.toggle('active'); }
+function closeSidebar()  { $('sidebar').classList.remove('open'); $('sidebar-overlay').classList.remove('active'); }
+function logout()        { localStorage.removeItem('customer_token'); localStorage.removeItem('customer_user'); window.location.href = '/login'; }
+
+// ─── SESSION UI ───────────────────────────────
+async function initSessionUI() {
+  try {
+    const res = await apiFetch('/api/customer/me');
+    if (res.status === 'success') {
+      ME = res.data;
+      localStorage.setItem('customer_user', JSON.stringify(ME));
+    }
+  } catch(e) {}
+
+  const name = ME ? (ME.name || 'Customer') : 'Customer';
+  const email = ME ? (ME.email || '') : '';
+  const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  $('sb-avatar').textContent = initials;
+  $('sb-name').textContent   = name;
+  $('sb-email').textContent  = email;
+  $('shop-subtitle').textContent = `Welcome back, ${name.split(' ')[0]}! Browse our collection.`;
+}
+
+function updateBadges() {
+  const total = cart.reduce((a, c) => a + c.qty, 0);
+  $('header-badge').textContent = total;
+  const sb = $('sidebar-cart-badge');
+  if (total > 0) { sb.textContent = total; sb.style.display = ''; }
+  else            { sb.style.display = 'none'; }
+}
+
+// ─── SEARCH ──────────────────────────────────
+let searchQ = '';
+function onSearch(v) { searchQ = v.toLowerCase(); renderShop(); }
+
+// ─── SHOP ─────────────────────────────────────
+function renderShop() {
+  const cat  = $('cat-filter').value;
+  const sort = $('sort-filter').value;
+
+  if (!PRODUCTS.length) {
+    $('shop-grid').innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📦</div><p style="font-size:.95rem;font-weight:600">No products available</p><p style="font-size:.83rem;color:var(--text2);margin-top:6px">Check back soon!</p></div>';
+    return;
+  }
+
+  let list = PRODUCTS.filter(p => {
+    const mCat = !cat || p.category === cat;
+    const mQ   = !searchQ || p.name.toLowerCase().includes(searchQ) || (p.description || '').toLowerCase().includes(searchQ) || p.category.toLowerCase().includes(searchQ);
+    return mCat && mQ;
+  });
+
+  if (sort === 'price-asc')  list.sort((a, b) => a.price - b.price);
+  else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+  else if (sort === 'name')  list.sort((a, b) => a.name.localeCompare(b.name));
+  else                       list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
+
+  if (!list.length) {
+    $('shop-grid').innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><p style="font-size:.95rem;font-weight:600">No products found</p></div>';
+    return;
+  }
+
+  const cartMap = {};
+  cart.forEach(c => { cartMap[c.product_id] = c.qty; });
+
+  $('shop-grid').innerHTML = list.map(p => {
+    const img    = p.image_url || '📦';
+    const inCart     = cartMap[p.id] || 0;
+    const outOfStock = p.stock <= 0;
+    const lowStock   = !outOfStock && p.stock <= 8;
+    const wishlisted = wishlist.includes(p.id);
+
+    const stockPill = outOfStock
+      ? '<span class="stock-pill out-stock-pill">Out of Stock</span>'
+      : lowStock
+        ? `<span class="stock-pill low-stock-pill">Only ${p.stock} left</span>`
+        : '<span class="stock-pill in-stock-pill">In Stock</span>';
+
+    const addSection = outOfStock
+      ? '<button class="btn-add" disabled>Out of Stock</button>'
+      : inCart > 0
+        ? `<div class="qty-ctrl">
+             <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+             <span class="qty-num" id="qn-${p.id}">${inCart}</span>
+             <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+           </div>`
+        : `<button class="btn-add" onclick="addToCart(${p.id})">+ Add</button>`;
+
+    return `<div class="product-card">
+      <div class="product-img" onclick="quickView(${p.id})">
+        ${img.startsWith('http') ? `<img src="${img}" alt="${p.name}">` : `<span>${img}</span>`}
+        ${stockPill}
+        <button class="wish-btn ${wishlisted ? 'wishlisted' : ''}" onclick="event.stopPropagation();toggleWish(${p.id},this)" title="Wishlist">${wishlisted ? '❤️' : '🤍'}</button>
+      </div>
+      <div class="product-body">
+        <div class="product-name" title="${p.name}">${p.name}</div>
+        <div class="product-cat"><span class="badge badge-blue">${p.category}</span></div>
+        <div class="product-desc">${p.description || ''}</div>
+        <div class="product-footer">
+          <div class="product-price">${fmt(p.price)}</div>
+          ${addSection}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── WISHLIST ─────────────────────────────────
+function toggleWish(pid, btn) {
+  const idx = wishlist.indexOf(pid);
+  if (idx >= 0) { wishlist.splice(idx, 1); btn.className = 'wish-btn'; btn.textContent = '🤍'; toast('Removed from wishlist', 'info'); }
+  else           { wishlist.push(pid); btn.className = 'wish-btn wishlisted'; btn.textContent = '❤️'; toast('Added to wishlist ❤️', 'success'); }
+  persist();
+}
+
+function renderWishlist() {
+  if (!wishlist.length) { $('wishlist-grid').innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">❤️</div><p style="font-size:.95rem;font-weight:600">Your wishlist is empty</p><button class="btn btn-primary" style="margin-top:14px" onclick="goTo(\'shop\')">Browse Shop →</button></div>'; return; }
+  const cartMap = {}; cart.forEach(c => { cartMap[c.product_id] = c.qty; });
+  const prods = PRODUCTS.filter(p => wishlist.includes(p.id));
+  $('wishlist-grid').innerHTML = prods.map(p => {
+    const img = p.image_url || '📦';
+    const inCart = cartMap[p.id] || 0; const oos = p.stock <= 0;
+    return `<div class="product-card">
+      <div class="product-img">${img.startsWith('http') ? `<img src="${img}" alt="${p.name}">` : `<span>${img}</span>`}
+        <button class="wish-btn wishlisted" onclick="removeWish(${p.id});renderWishlist()">❤️</button></div>
+      <div class="product-body">
+        <div class="product-name">${p.name}</div>
+        <div class="product-cat"><span class="badge badge-blue">${p.category}</span></div>
+        <div class="product-footer" style="margin-top:10px">
+          <div class="product-price">${fmt(p.price)}</div>
+          ${oos ? '<button class="btn-add" disabled>Out of Stock</button>' : inCart > 0 ? `<button class="btn-add" style="background:var(--green)" onclick="goTo('cart')">In Cart ✓</button>` : `<button class="btn-add" onclick="addToCart(${p.id});renderWishlist()">+ Add</button>`}
+        </div>
+      </div></div>`;
+  }).join('');
+}
+
+function removeWish(pid) { wishlist = wishlist.filter(id => id !== pid); persist(); }
+function clearWishlist() { wishlist = []; persist(); renderWishlist(); toast('Wishlist cleared', 'info'); }
+
+// ─── CART ─────────────────────────────────────
+function addToCart(pid) {
+  const prod = PRODUCTS.find(p => p.id === pid);
+  if (!prod || prod.stock <= 0) return;
+  const existing = cart.find(c => c.product_id === pid);
+  if (existing) { if (existing.qty >= prod.stock) { toast('Max stock reached', 'error'); return; } existing.qty++; }
+  else cart.push({ product_id: pid, qty: 1, price: prod.price, name: prod.name, image: prod.image_url || '📦' });
+  persist(); renderShop(); toast(`${prod.name} added to cart!`, 'success');
+}
+
+function changeQty(pid, delta) {
+  const prod = PRODUCTS.find(p => p.id === pid);
+  const item = cart.find(c => c.product_id === pid);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) { cart = cart.filter(c => c.product_id !== pid); toast('Removed from cart', 'info'); }
+  else if (item.qty > prod.stock) { item.qty = prod.stock; toast('Max stock reached', 'error'); }
+  persist(); renderShop();
+}
+
+function changeCartQty(pid, delta) {
+  const prod = PRODUCTS.find(p => p.id === pid);
+  const item = cart.find(c => c.product_id === pid);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) { cart = cart.filter(c => c.product_id !== pid); toast('Item removed', 'info'); }
+  else if (prod && item.qty > prod.stock) { item.qty = prod.stock; toast('Max stock reached', 'error'); }
+  persist(); renderCart();
+}
+
+function removeFromCart(pid) { cart = cart.filter(c => c.product_id !== pid); persist(); renderCart(); toast('Item removed', 'info'); }
+function clearCart()         { cart = []; persist(); renderCart(); toast('Cart cleared', 'info'); }
+
+function renderCart() {
+  if (!cart.length) {
+    $('cart-subtitle').textContent = 'Your cart is empty';
+    $('cart-content').innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p style="font-size:.95rem;font-weight:600;margin-bottom:6px">Your cart is empty</p><p style="font-size:.83rem;margin-bottom:18px;color:var(--text2)">Add products from the shop to get started</p><button class="btn btn-primary" onclick="goTo('shop')">Browse Shop →</button></div>`;
+    return;
+  }
+  const subtotal = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  const shipping  = subtotal >= 2000 ? 0 : 99;
+  const total     = subtotal + shipping;
+  const itemCount = cart.reduce((a, c) => a + c.qty, 0);
+  $('cart-subtitle').textContent = `${itemCount} item${itemCount > 1 ? 's' : ''} — ${fmt(total)}`;
+  $('cart-content').innerHTML = `<div class="cart-wrap">
+    <div class="cart-list">${cart.map(item => `<div class="cart-item">
+      <div class="cart-item-icon">${item.image.startsWith('http') ? `<img src="${item.image}" style="width:42px;height:42px;object-fit:cover;border-radius:8px">` : item.image}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">${fmt(item.price)} each</div>
+        <div class="qty-ctrl" style="margin-top:8px">
+          <button class="qty-btn" onclick="changeCartQty(${item.product_id},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeCartQty(${item.product_id},1)">+</button>
+        </div>
+      </div>
+      <div class="cart-item-total">${fmt(item.price * item.qty)}</div>
+      <button class="btn-remove" onclick="removeFromCart(${item.product_id})">🗑️</button>
+    </div>`).join('')}</div>
+    <div class="cart-summary">
+      <h3 style="font-family:var(--font-head);font-weight:700;margin-bottom:14px">Order Summary</h3>
+      <div class="summary-row"><span>Subtotal (${itemCount} items)</span><span>${fmt(subtotal)}</span></div>
+      <div class="summary-row"><span>Delivery</span><span>${shipping === 0 ? '<span style="color:var(--green)">FREE</span>' : fmt(shipping)}</span></div>
+      ${shipping > 0 ? `<div style="font-size:.73rem;color:var(--text3);padding:4px 0 6px">Add ${fmt(2000 - subtotal)} more for free delivery</div>` : ''}
+      <div class="summary-row"><span>Total</span><span style="color:var(--green)">${fmt(total)}</span></div>
+      <button class="btn btn-primary btn-lg" style="width:100%;margin-top:14px;justify-content:center" onclick="openCheckout()">🛒 Proceed to Checkout</button>
+      <button class="btn btn-secondary" style="width:100%;margin-top:8px;justify-content:center" onclick="goTo('shop')">← Continue Shopping</button>
+    </div>
+  </div>`;
+}
+
+// ─── CHECKOUT & PAYMENT ───────────────────────
+let selectedPayMethod = 'UPI';
+
+function selectPayMethod(method, el) {
+  document.querySelectorAll('.pm-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  selectedPayMethod = method;
+  $('checkout-method').value = method;
+  document.querySelectorAll('.payment-fields').forEach(f => f.classList.remove('active'));
+  const map = { 'UPI': 'pay-upi', 'Card': 'pay-card', 'NetBanking': 'pay-netbanking', 'Cash on Delivery': 'pay-cod' };
+  if (map[method]) $(map[method]).classList.add('active');
+}
+
+function openCheckout() {
+  if (!cart.length) { toast('Cart is empty', 'error'); return; }
+  const subtotal = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  const shipping  = subtotal >= 2000 ? 0 : 99;
+  const total     = subtotal + shipping;
+  $('checkout-items').innerHTML = cart.map(item =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:.84rem">
+       <span>${item.image.startsWith('http') ? '' : item.image} ${item.name} × ${item.qty}</span>
+       <span style="font-weight:700;color:var(--green)">${fmt(item.price * item.qty)}</span>
+     </div>`).join('');
+  $('checkout-total').textContent = fmt(total);
+  $('checkout-address').value = ME ? (ME.address || '') : '';
+  openModal('checkoutModal');
+}
+
+async function placeOrder() {
+  const address = $('checkout-address').value.trim();
+  const method  = selectedPayMethod;
+  if (!address) { toast('Please enter a delivery address', 'error'); return; }
+
+  // Validate payment fields
+  if (method === 'Card') {
+    if (!$('card-number').value.trim() || !$('card-expiry').value.trim() || !$('card-cvv').value.trim())
+      { toast('Please fill all card details', 'error'); return; }
+  }
+  if (method === 'UPI') {
+    // Accept if they have the UPI QR visible (no further validation needed for demo)
+  }
+
+  const subtotal = cart.reduce((a, c) => a + c.price * c.qty, 0);
+  const shipping  = subtotal >= 2000 ? 0 : 99;
+  const total     = subtotal + shipping;
+  const codFee    = method === 'Cash on Delivery' ? 40 : 0;
+
+  const btn = $('place-order-btn');
+  btn.disabled = true; btn.innerHTML = '⏳ Processing…';
+
+  try {
+    // 1. Process demo payment
+    await apiFetch('/api/payment/process', {
+      method: 'POST', body: JSON.stringify({ method, amount: total + codFee })
+    });
+
+    // 2. Create order
+    const orderRes = await apiFetch('/api/customer/orders', {
+      method: 'POST',
+      body: JSON.stringify({ items: cart.map(c => ({ product_id: c.product_id, qty: c.qty })), address, method })
+    });
+
+    if (orderRes.status === 'success') {
+      cart = []; persist(); closeModal('checkoutModal'); renderCart();
+      const orderId = orderRes.data.orders && orderRes.data.orders[0] ? orderRes.data.orders[0].id : 'N/A';
+      $('success-msg').innerHTML = `Order confirmed!<br>Total: <strong style="color:var(--green)">${fmt(total + codFee)}</strong><br>Payment: <strong>${method}</strong><br>Deliver to: <strong>${address}</strong>`;
+      $('successOverlay').classList.add('show');
+      // Refresh profile to update loyalty
+      if (ME) { const r = await apiFetch('/api/customer/me'); if (r.status === 'success') { ME = r.data; localStorage.setItem('customer_user', JSON.stringify(ME)); } }
+    } else {
+      toast(orderRes.message || 'Order failed', 'error');
+    }
+  } catch(e) {
+    toast('Error placing order. Please try again.', 'error');
+  }
+
+  btn.disabled = false; btn.innerHTML = '✅ Place Order';
+}
+
+function closeSuccess() { $('successOverlay').classList.remove('show'); }
+
+// ─── ORDERS ───────────────────────────────────
+async function loadOrders() {
+  $('orders-content').innerHTML = '<div class="spinner"></div>';
+  try {
+    const res = await apiFetch('/api/customer/orders');
+    if (res.status === 'success') renderOrders(res.data.orders || []);
+    else $('orders-content').innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p>Could not load orders.</p></div>';
+  } catch(e) {
+    $('orders-content').innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>Error loading orders.</p></div>';
+  }
+}
+
+function renderOrders(orders) {
+  if (!orders.length) {
+    $('orders-content').innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><p style="font-size:.95rem;font-weight:600;margin-bottom:6px">No orders yet</p><p style="font-size:.83rem;margin-bottom:18px;color:var(--text2)">Place your first order from the shop!</p><button class="btn btn-primary" onclick="goTo('shop')">Browse Shop →</button></div>`;
+    return;
+  }
+  const statusColor = { Confirmed:'badge-green', Processing:'badge-blue', Shipped:'badge-cyan', Delivered:'badge-purple', Cancelled:'badge-red' };
+  $('orders-content').innerHTML = orders.map(order => `
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <div class="order-id">Order #${order.id}</div>
+          <div class="order-meta">${order.sale_date} • ${order.method}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="badge badge-green">Confirmed</span>
+          <span style="font-family:var(--font-head);font-weight:800;color:var(--green)">${fmt(order.total)}</span>
+        </div>
+      </div>
+      <div class="order-items-list">
+        <div class="order-item-row">
+          <span style="flex:1">${order.product_name || 'Product'}</span>
+          <span style="color:var(--text3);font-size:.78rem">× ${order.qty}</span>
+          <span style="font-weight:700;color:var(--green)">${fmt(order.total)}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── PROFILE ──────────────────────────────────
+async function loadProfile() {
+  $('profile-content').innerHTML = '<div class="spinner"></div>';
+  try {
+    const res = await apiFetch('/api/customer/me');
+    if (res.status === 'success') {
+      ME = res.data;
+      localStorage.setItem('customer_user', JSON.stringify(ME));
+      renderProfile();
+    }
+  } catch(e) { $('profile-content').innerHTML = '<div class="empty-state">Could not load profile.</div>'; }
+}
+
+function renderProfile() {
+  if (!ME) { $('profile-content').innerHTML = '<div class="empty-state">Not logged in.</div>'; return; }
+  const name       = ME.name || 'Customer';
+  const email      = ME.email || 'Not set';
+  const phone      = ME.phone || 'Not set';
+  const address    = ME.address || 'Not set';
+  const spent      = ME.total_spent || 0;
+  const t          = tier(spent);
+  const tClass     = t === 'Gold' ? 'tier-gold' : t === 'Silver' ? 'tier-silver' : 'tier-bronze';
+  const tIcon      = t === 'Gold' ? '🥇' : t === 'Silver' ? '🥈' : '🥉';
+  const initials   = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const nextTier   = spent < 7000  ? { name:'Silver', target:7000 }
+                   : spent < 15000 ? { name:'Gold',   target:15000 }
+                   : null;
+  const progress   = nextTier ? Math.min(100, Math.round(spent / nextTier.target * 100)) : 100;
+
+  $('profile-content').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-avatar">${initials}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800">${name}</div>
+        <div style="color:var(--text2);font-size:.84rem;margin-top:3px">${email}</div>
+        <div style="font-size:.78rem;color:var(--text3);margin-top:2px">📞 ${phone} • 📍 ${address}</div>
+        <div class="profile-stats-row">
+          <div class="pstat"><div class="pstat-val">${fmt(spent)}</div><div class="pstat-lbl">Total Spent</div></div>
+          <div class="pstat"><div class="pstat-val">${ME.visits || 0}</div><div class="pstat-lbl">Orders</div></div>
+          <div class="pstat"><div class="pstat-val">${ME.loyalty_score || 0}%</div><div class="pstat-lbl">Loyalty</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="loyalty-card">
+      <h3 style="font-family:var(--font-head);font-weight:700;margin-bottom:12px">🏆 Loyalty Status</h3>
+      <div class="tier-badge ${tClass}">${tIcon} ${t} Member</div>
+      ${nextTier
+        ? `<p style="font-size:.83rem;color:var(--text2);margin-bottom:6px">Spend <strong>${fmt(nextTier.target - spent)}</strong> more to reach <strong>${nextTier.name}</strong> tier</p>
+           <div class="loyalty-bar-bg"><div class="loyalty-bar-fill" style="width:${progress}%"></div></div>
+           <div class="loyalty-legend"><span>${fmt(spent)}</span><span>${fmt(nextTier.target)}</span></div>`
+        : `<p style="color:var(--green);font-size:.86rem">🎉 You're at our highest tier! Thanks for your loyalty.</p>`}
+      <div class="perks-grid" style="margin-top:16px">
+        <div class="perk-item">🥇 <strong>Gold</strong> — ₹15,000+ — Priority support & exclusive deals</div>
+        <div class="perk-item">🥈 <strong>Silver</strong> — ₹7,000+ — Early access to sales & offers</div>
+        <div class="perk-item">🥉 <strong>Bronze</strong> — Starting tier — Welcome discounts</div>
+      </div>
+    </div>
+    <div class="danger-zone">
+      <h4>⚠️ Danger Zone</h4>
+      <p style="font-size:.82rem;color:var(--text2);margin-bottom:12px">Permanently delete your account. This cannot be undone.</p>
+      <button class="btn btn-danger" onclick="openModal('deleteAccountModal')">🗑️ Delete My Account</button>
+    </div>`;
+}
+
+function openEditProfile() {
+  $('ep-name').value    = ME ? (ME.name    || '') : '';
+  $('ep-phone').value   = ME ? (ME.phone   || '') : '';
+  $('ep-address').value = ME ? (ME.address || '') : '';
+  openModal('editProfileModal');
+}
+
+async function saveProfile() {
+  const name    = $('ep-name').value.trim();
+  const phone   = $('ep-phone').value.trim();
+  const address = $('ep-address').value.trim();
+  if (!name) { toast('Name is required', 'error'); return; }
+
+  try {
+    const res = await apiFetch('/api/customer/me', { method: 'PUT', body: JSON.stringify({ name, phone, address }) });
+    if (res.status === 'success') {
+      ME = { ...ME, ...res.data };
+      localStorage.setItem('customer_user', JSON.stringify(ME));
+      closeModal('editProfileModal');
+      initSessionUI();
+      renderProfile();
+      toast('Profile updated!', 'success');
+    } else {
+      toast(res.message || 'Update failed', 'error');
+    }
+  } catch(e) { toast('Error updating profile', 'error'); }
+}
+
+// ─── DELETE ACCOUNT ───────────────────────────
+async function confirmDeleteAccount() {
+  const pass = $('delete-pass').value;
+  if (!pass) { $('delete-error').textContent = 'Password is required.'; $('delete-error').style.display = 'block'; return; }
+
+  const btn = $('delete-account-btn');
+  btn.disabled = true; btn.innerHTML = '⏳ Deleting…';
+
+  try {
+    const res = await apiFetch('/api/customer/me', { method: 'DELETE', body: JSON.stringify({ password: pass }) });
+    if (res.status === 'success') {
+      localStorage.removeItem('customer_token');
+      localStorage.removeItem('customer_user');
+      localStorage.removeItem(`cart_${CID}`);
+      localStorage.removeItem(`wish_${CID}`);
+      alert('Your account has been deleted. Goodbye!');
+      window.location.href = '/login';
+    } else {
+      $('delete-error').textContent = res.message || 'Incorrect password.';
+      $('delete-error').style.display = 'block';
+      btn.disabled = false; btn.innerHTML = '🗑️ Delete My Account';
+    }
+  } catch(e) {
+    $('delete-error').textContent = 'Error. Please try again.';
+    $('delete-error').style.display = 'block';
+    btn.disabled = false; btn.innerHTML = '🗑️ Delete My Account';
+  }
+}
+
+// ─── QUICK VIEW ───────────────────────────────
+function quickView(pid) {
+  const p = PRODUCTS.find(x => x.id === pid);
+  if (!p) return;
+  const img = p.image_url || '📦';
+  $('qv-title').textContent = p.name;
+  const inCart = cart.find(c => c.product_id === pid);
+  const oos    = p.stock <= 0;
+  $('qv-body').innerHTML = `
+    <div style="text-align:center;padding:16px 0;font-size:4rem;background:rgba(255,255,255,.02);border-radius:12px;margin-bottom:13px">${img.startsWith('http') ? `<img src="${img}" style="height:90px;object-fit:contain">` : img}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="badge badge-blue">${p.category}</span>
+      <span style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--green)">${fmt(p.price)}</span>
+    </div>
+    <p style="color:var(--text2);font-size:.86rem;line-height:1.6;margin-bottom:13px">${p.description || ''}</p>
+    <div style="display:flex;gap:12px;font-size:.8rem">
+      <div style="background:var(--bg3);padding:8px 15px;border-radius:8px;flex:1;text-align:center"><div style="font-weight:700">${p.stock}</div><div style="color:var(--text3)">In Stock</div></div>
+      <div style="background:var(--bg3);padding:8px 15px;border-radius:8px;flex:1;text-align:center"><div style="font-weight:700">${p.sold || 0}</div><div style="color:var(--text3)">Sold</div></div>
+    </div>`;
+  const btn = $('qv-cart-btn');
+  if (oos) { btn.textContent = 'Out of Stock'; btn.disabled = true; }
+  else if (inCart) { btn.textContent = `In Cart (${inCart.qty}) — Go to Cart →`; btn.disabled = false; btn.onclick = () => { closeModal('quickModal'); goTo('cart'); }; }
+  else { btn.textContent = '+ Add to Cart'; btn.disabled = false; btn.onclick = () => { addToCart(pid); closeModal('quickModal'); }; }
+  openModal('quickModal');
+}
+
+// ─── SUPPORT TICKET ───────────────────────────
+async function submitTicket() {
+  const subject = $('ticket-subject').value.trim();
+  const message = $('ticket-message').value.trim();
+  if (!subject) { toast('Please enter a subject', 'error'); return; }
+  if (!message) { toast('Please enter a message', 'error'); return; }
+
+  try {
+    const res = await apiFetch('/api/support/ticket', { method: 'POST', body: JSON.stringify({ subject, message }) });
+    if (res.status === 'success') {
+      $('ticket-subject').value = '';
+      $('ticket-message').value = '';
+      $('ticket-success').style.display = 'block';
+      setTimeout(() => { $('ticket-success').style.display = 'none'; }, 5000);
+      toast('Ticket submitted! We\'ll respond within 24h', 'success');
+    } else { toast(res.message || 'Failed to submit ticket', 'error'); }
+  } catch(e) { toast('Error submitting ticket', 'error'); }
+}
+
+// ─── INIT ─────────────────────────────────────
+async function init() {
+  await loadProducts();
+  await initSessionUI();
+  updateBadges();
+  renderShop();
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+  $('successOverlay').addEventListener('click', e => { if (e.target === $('successOverlay')) closeSuccess(); });
+  if (window.innerWidth <= 768) $('menu-btn').style.display = 'flex';
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

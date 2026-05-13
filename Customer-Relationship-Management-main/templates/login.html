@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizCRM — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+/* ─── RESET & ROOT ─────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* PLACEHOLDER_FULL_REWRITE */
+:root{
+  --bg:#09090b;--bg2:#18181b;--bg3:#27272a;
+  --card:rgba(24, 24, 27, 0.6);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#fafafa;--text2:#a1a1aa;--text3:#71717a;
+  --accent:#6366f1;--accent2:#818cf8;--accent-glow:rgba(99, 102, 241, 0.3);
+  --cyan:#06b6d4;--cyan-glow:rgba(6, 182, 212, 0.3);
+  --radius:20px;
+  --shadow:0 16px 40px -8px rgba(0,0,0,.5);
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+  --font-head:'Plus Jakarta Sans',sans-serif;--font-body:'Inter',sans-serif;
+}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background-image: 
+    radial-gradient(circle at 20% 40%, rgba(99, 102, 241, 0.15), transparent 30%), 
+    radial-gradient(circle at 80% 60%, rgba(6, 182, 212, 0.12), transparent 30%);
+}
+
+/* ─── LOGIN CONTAINER ──────────────────────────── */
+.login-wrapper {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  animation: fadeUp 0.6s ease both;
+}
+@keyframes fadeUp {from{opacity:0; transform:translateY(24px)} to{opacity:1; transform:translateY(0)}}
+
+.login-card {
+  background: var(--card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 32px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.login-card::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--cyan));
+}
+
+/* ─── BRAND ────────────────────────────────────── */
+.brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.brand-icon {
+  width: 54px; height: 54px;
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 12px 24px var(--accent-glow);
+  margin-bottom: 16px;
+}
+.brand-title {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.brand-subtitle {
+  font-size: 0.9rem;
+  color: var(--text2);
+  margin-top: 6px;
+}
+
+/* ─── TABS ─────────────────────────────────────── */
+.tabs {
+  display: flex;
+  background: rgba(0,0,0,0.2);
+  padding: 6px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all var(--transition);
+}
+.tab.active {
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* ─── FORMS ────────────────────────────────────── */
+.form-container { display: none; animation: fadeIn 0.4s ease; }
+.form-container.active { display: block; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text2);
+}
+.form-control {
+  width: 100%;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  outline: none;
+}
+.form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+  background: rgba(0,0,0,0.4);
+}
+.form-control::placeholder {
+  color: var(--text3);
+}
+
+/* ─── BUTTONS ──────────────────────────────────── */
+.btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-body);
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 20px var(--accent-glow);
+}
+.btn-primary:hover {
+  background: var(--accent2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+}
+
+.extras {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  font-size: 0.85rem;
+}
+.extras a {
+  color: var(--cyan);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+.extras a:hover {
+  color: #fff;
+}
+
+/* ─── RESPONSIVE ───────────────────────────────── */
+@media(max-width:520px){
+  body{align-items:flex-start;padding:24px 0 40px}
+  .login-wrapper{padding:16px}
+  .login-card{padding:28px 20px;border-radius:16px}
+  .brand{margin-bottom:20px}
+  .brand-icon{width:46px;height:46px;font-size:1.3rem;margin-bottom:12px}
+  .brand-title{font-size:1.35rem}
+  .brand-subtitle{font-size:.8rem;margin-top:4px}
+  .tabs{margin-bottom:18px}
+  .tab{padding:8px 6px;font-size:.82rem}
+  .form-group{margin-bottom:14px}
+  .form-group label{font-size:.8rem;margin-bottom:6px}
+  .form-control{padding:11px 13px;font-size:.9rem}
+  .btn{padding:12px;font-size:.9rem;margin-top:8px}
+  .extras{margin-top:18px}
+}
+@media(max-width:360px){
+  .login-card{padding:22px 14px}
+  .brand-title{font-size:1.2rem}
+  .form-control{padding:10px 12px}
+}
+/* Handle short viewport — register form has 4 fields */
+@media(max-height:700px){
+  body{align-items:flex-start;padding:20px 0 36px}
+}
+/* Premium auth override */
+:root{
+  --bg:#07111f;
+  --bg2:#0d1a2d;
+  --bg3:#11243d;
+  --card:rgba(11, 24, 43, 0.74);
+  --border:rgba(148,163,184,.18);
+  --border2:rgba(96,165,250,.26);
+  --text:#eff6ff;
+  --text2:#bfd2eb;
+  --text3:#7f94b3;
+  --accent:#3b82f6;
+  --accent2:#60a5fa;
+  --accent-glow:rgba(59,130,246,.28);
+  --cyan:#22d3ee;
+  --cyan-glow:rgba(34,211,238,.24);
+  --shadow:0 30px 80px rgba(8,15,30,.38);
+  --font-head:'Sora',sans-serif;
+  --font-body:'Manrope',sans-serif;
+}
+[data-theme="light"]{
+  --bg:#eff6ff;
+  --bg2:#ffffff;
+  --bg3:#dbeafe;
+  --card:rgba(255,255,255,.76);
+  --border:rgba(71,85,105,.12);
+  --border2:rgba(59,130,246,.18);
+  --text:#10233f;
+  --text2:#4e6483;
+  --text3:#7d91ad;
+  --accent:#2563eb;
+  --accent2:#1d4ed8;
+  --accent-glow:rgba(37,99,235,.16);
+  --shadow:0 28px 60px rgba(112,144,176,.18);
+}
+body{
+  background:
+    radial-gradient(circle at 12% 22%, rgba(59,130,246,.18), transparent 24%),
+    radial-gradient(circle at 82% 16%, rgba(34,211,238,.16), transparent 24%),
+    linear-gradient(165deg, rgba(7,17,31,.98), rgba(12,25,44,.96) 52%, rgba(7,17,31,1));
+  font-family:var(--font-body);
+  padding:24px;
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(circle at 12% 22%, rgba(59,130,246,.12), transparent 24%),
+    radial-gradient(circle at 82% 16%, rgba(34,211,238,.14), transparent 24%),
+    linear-gradient(180deg, #f8fbff, #eef5ff 62%, #e7f0fc);
+}
+.auth-shell{
+  width:min(1180px, 100%);
+  display:grid;
+  grid-template-columns:minmax(320px, 1fr) minmax(360px, 460px);
+  gap:22px;
+  position:relative;
+}
+.login-theme-toggle{
+  position:absolute;
+  top:14px;
+  right:14px;
+  z-index:3;
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:rgba(148,163,184,.08);
+  color:var(--text);
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:all .25s ease;
+}
+.login-theme-toggle:hover{transform:translateY(-1px);box-shadow:0 14px 24px rgba(8,15,30,.16)}
+.spotlight-panel,
+.login-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.spotlight-panel{
+  position:relative;
+  overflow:hidden;
+  border-radius:28px;
+  padding:34px;
+  min-height:620px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  backdrop-filter:blur(22px);
+}
+.spotlight-panel::before{
+  content:'';
+  position:absolute;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  top:-80px;
+  right:-70px;
+  background:radial-gradient(circle, rgba(59,130,246,.22), transparent 70%);
+}
+.spotlight-top{position:relative;z-index:1}
+.spotlight-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:rgba(59,130,246,.12);
+  border:1px solid rgba(96,165,250,.18);
+  color:var(--accent2);
+  font-size:.76rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.spotlight-title{
+  margin-top:20px;
+  font-family:var(--font-head);
+  font-size:clamp(2.2rem, 4vw, 3.4rem);
+  line-height:1.04;
+  letter-spacing:-.06em;
+  max-width:11ch;
+}
+.spotlight-copy{
+  margin-top:16px;
+  max-width:54ch;
+  font-size:1rem;
+  line-height:1.75;
+  color:var(--text2);
+}
+.metric-strip{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  margin-top:24px;
+}
+.metric-card{
+  padding:16px;
+  border-radius:18px;
+  background:rgba(148,163,184,.08);
+  border:1px solid rgba(255,255,255,.06);
+}
+.metric-card span{
+  display:block;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+.metric-card strong{
+  display:block;
+  margin-top:12px;
+  font-family:var(--font-head);
+  font-size:1.35rem;
+}
+.metric-card small{
+  display:block;
+  margin-top:8px;
+  color:var(--text2);
+  font-size:.82rem;
+}
+.preview-stack{
+  display:grid;
+  gap:14px;
+  position:relative;
+  z-index:1;
+}
+.preview-card{
+  padding:18px;
+  border-radius:20px;
+  background:rgba(148,163,184,.08);
+  border:1px solid rgba(255,255,255,.06);
+}
+.preview-card h3{
+  font-family:var(--font-head);
+  font-size:1rem;
+  margin-bottom:10px;
+}
+.preview-card p{
+  color:var(--text2);
+  font-size:.9rem;
+  line-height:1.65;
+}
+.preview-line{
+  height:10px;
+  border-radius:999px;
+  background:rgba(148,163,184,.14);
+  overflow:hidden;
+  margin-top:14px;
+}
+.preview-line span{
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg, var(--accent), var(--cyan));
+}
+.login-wrapper{
+  max-width:none;
+  padding:0;
+}
+.login-card{
+  border-radius:28px;
+  padding:34px 30px;
+}
+.brand{text-align:left;margin-bottom:28px}
+.brand-icon{
+  width:56px;
+  height:56px;
+  border-radius:18px;
+  background:linear-gradient(135deg, var(--accent), var(--cyan));
+}
+.brand-title{
+  margin-top:4px;
+  font-family:var(--font-head);
+  font-size:1.85rem;
+}
+.brand-subtitle{font-size:.92rem;line-height:1.6}
+.brand-badges{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:16px;
+}
+.brand-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:999px;
+  background:rgba(148,163,184,.08);
+  border:1px solid var(--border);
+  font-size:.78rem;
+  color:var(--text2);
+}
+.tabs{
+  background:rgba(148,163,184,.08);
+  border:1px solid var(--border);
+}
+.tab.active{
+  background:linear-gradient(135deg, rgba(59,130,246,.18), rgba(96,165,250,.06));
+  color:var(--text);
+}
+.form-control{
+  background:rgba(148,163,184,.08);
+  border-color:var(--border);
+}
+.form-control:focus{
+  background:rgba(148,163,184,.12);
+}
+.btn-primary{
+  background:linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.btn-primary:hover{
+  background:linear-gradient(135deg, var(--accent2), var(--accent));
+}
+.login-note{
+  margin-top:18px;
+  padding:14px;
+  border-radius:16px;
+  background:rgba(148,163,184,.08);
+  border:1px solid var(--border);
+  color:var(--text2);
+  font-size:.84rem;
+  line-height:1.6;
+}
+@media(max-width:980px){
+  .auth-shell{
+    grid-template-columns:1fr;
+  }
+  .spotlight-panel{
+    min-height:auto;
+  }
+}
+@media(max-width:520px){
+  body{padding:14px}
+  .spotlight-panel,
+  .login-card{border-radius:22px}
+  .spotlight-panel{padding:24px}
+  .login-card{padding:26px 20px}
+  .metric-strip{grid-template-columns:1fr}
+  .brand-badges{gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="auth-shell">
+  <button class="login-theme-toggle" onclick="toggleTheme()" title="Toggle Theme" id="theme-toggle-btn"><i class="fa-regular fa-moon"></i></button>
+
+  <section class="spotlight-panel">
+    <div class="spotlight-top">
+      <div class="spotlight-kicker">Premium CRM</div>
+      <div class="spotlight-title">A calmer way to run sales, service, and growth.</div>
+      <div class="spotlight-copy">BizCRM centralizes customer operations into one polished workspace with live analytics, smarter inventory visibility, and premium team workflows.</div>
+      <div class="metric-strip">
+        <div class="metric-card">
+          <span>Revenue Pulse</span>
+          <strong>+18%</strong>
+          <small>Live performance visibility</small>
+        </div>
+        <div class="metric-card">
+          <span>Response Time</span>
+          <strong>24h</strong>
+          <small>Support-ready customer portal</small>
+        </div>
+        <div class="metric-card">
+          <span>Workspace Modes</span>
+          <strong>2</strong>
+          <small>Admin and customer experiences</small>
+        </div>
+      </div>
+    </div>
+    <div class="preview-stack">
+      <div class="preview-card">
+        <h3>Built for premium SaaS-style operations</h3>
+        <p>Monitor revenue, low-stock risk, customer loyalty, and report exports from a single glassmorphism dashboard tuned for desktop and mobile.</p>
+        <div class="preview-line"><span style="width:82%"></span></div>
+      </div>
+      <div class="preview-card">
+        <h3>Designed to keep teams moving</h3>
+        <p>Fast authentication, contextual analytics, and polished transitions make the CRM feel intentional from the first click.</p>
+        <div class="preview-line"><span style="width:68%"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="login-wrapper">
+    <div class="login-card">
+    
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-chart-network"></i></div>
+      <div class="brand-title">BizCRM</div>
+      <div class="brand-subtitle">Smart Local Business Dashboard</div>
+      <div class="brand-badges">
+        <span class="brand-badge"><i class="fa-solid fa-chart-line"></i> Analytics</span>
+        <span class="brand-badge"><i class="fa-solid fa-bell"></i> Live alerts</span>
+        <span class="brand-badge"><i class="fa-solid fa-layer-group"></i> Unified CRM</span>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('admin')">Admin / Staff</div>
+      <div class="tab" onclick="switchTab('customer')">Customer Portal</div>
+    </div>
+
+    <!-- ADMIN FORM -->
+    <div id="form-admin" class="form-container active">
+      <div id="admin-error" style="display:none;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);border-radius:10px;padding:10px 14px;font-size:.84rem;color:#f87171;margin-bottom:14px"></div>
+      <div class="form-group">
+        <label for="admin-email">Email Address</label>
+        <input type="email" id="admin-email" class="form-control" placeholder="admin@crm.com" autocomplete="email" value="admin@crm.com">
+      </div>
+      <div class="form-group">
+        <label for="admin-password">Password</label>
+        <input type="password" id="admin-password" class="form-control" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" id="admin-btn" onclick="loginAdmin()">Sign In to Dashboard →</button>
+      <div class="login-note">Use <strong>admin@crm.com</strong> with <strong>Admin@1234</strong> to explore the admin workspace.</div>
+    </div>
+
+    <!-- CUSTOMER FORM -->
+    <div id="form-customer" class="form-container">
+      <!-- Sub-tabs: Login / Register -->
+      <div style="display:flex;background:rgba(0,0,0,.15);padding:4px;border-radius:10px;margin-bottom:18px;border:1px solid var(--border)">
+        <div id="ctab-login" style="flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;background:rgba(255,255,255,.06);color:var(--text)" onclick="switchCTab('login')">Login</div>
+        <div id="ctab-register" style="flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text2)" onclick="switchCTab('register')">Register</div>
+      </div>
+
+      <!-- Customer Login -->
+      <div id="cust-login-form">
+        <div id="cust-error" style="display:none;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);border-radius:10px;padding:10px 14px;font-size:.84rem;color:#f87171;margin-bottom:14px"></div>
+        <div class="form-group">
+          <label for="cust-email">Email Address</label>
+          <input type="email" id="cust-email" class="form-control" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="cust-password">Password</label>
+          <input type="password" id="cust-password" class="form-control" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" id="cust-login-btn" onclick="loginCustomer()" style="background:var(--cyan);box-shadow:0 6px 20px var(--cyan-glow)">Access Portal →</button>
+      </div>
+
+      <!-- Customer Register -->
+      <div id="cust-register-form" style="display:none">
+        <div id="reg-error" style="display:none;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);border-radius:10px;padding:10px 14px;font-size:.84rem;color:#f87171;margin-bottom:14px"></div>
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="Your Full Name">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" class="form-control" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone (optional)</label>
+          <input type="tel" id="reg-phone" class="form-control" placeholder="+91 99999 99999">
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" class="form-control" placeholder="Min 6 characters">
+        </div>
+        <button class="btn btn-primary" id="reg-btn" onclick="registerCustomer()" style="background:var(--cyan);box-shadow:0 6px 20px var(--cyan-glow)">Create Account →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const THEME_KEY = 'bizcrm_theme';
+let isDark = (localStorage.getItem(THEME_KEY) || 'dark') === 'dark';
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) btn.innerHTML = isDark ? '<i class="fa-regular fa-moon"></i>' : '<i class="fa-regular fa-sun"></i>';
+  localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  applyTheme();
+}
+
+// Check for ?portal=customer in URL to auto-switch tab
+if (new URLSearchParams(location.search).get('portal') === 'customer') {
+  document.addEventListener('DOMContentLoaded', () => switchTab('customer'));
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideErr(id) { document.getElementById(id).style.display = 'none'; }
+
+function switchTab(type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.form-container').forEach(f => f.classList.remove('active'));
+  if (type === 'admin') {
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('form-admin').classList.add('active');
+  } else {
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.getElementById('form-customer').classList.add('active');
+  }
+}
+
+function switchCTab(tab) {
+  if (tab === 'login') {
+    document.getElementById('ctab-login').style.cssText = 'flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;background:rgba(255,255,255,.06);color:var(--text)';
+    document.getElementById('ctab-register').style.cssText = 'flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text2)';
+    document.getElementById('cust-login-form').style.display = '';
+    document.getElementById('cust-register-form').style.display = 'none';
+  } else {
+    document.getElementById('ctab-login').style.cssText = 'flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text2)';
+    document.getElementById('ctab-register').style.cssText = 'flex:1;text-align:center;padding:8px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;background:rgba(255,255,255,.06);color:var(--text)';
+    document.getElementById('cust-login-form').style.display = 'none';
+    document.getElementById('cust-register-form').style.display = '';
+  }
+}
+
+async function loginAdmin() {
+  const email    = document.getElementById('admin-email').value.trim();
+  const password = document.getElementById('admin-password').value;
+  hideErr('admin-error');
+  if (!email || !password) { showErr('admin-error', 'Please enter email and password.'); return; }
+  const btn = document.getElementById('admin-btn');
+  btn.innerHTML = '⏳ Authenticating…'; btn.disabled = true;
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      localStorage.setItem('admin_token', data.data.token);
+      localStorage.setItem('admin_user',  JSON.stringify(data.data.user));
+      window.location.href = '/';
+    } else {
+      showErr('admin-error', data.message || 'Invalid credentials. Try admin@crm.com / Admin@1234');
+    }
+  } catch(e) {
+    showErr('admin-error', 'Connection error. Is the server running?');
+  }
+  btn.innerHTML = 'Sign In to Dashboard →'; btn.disabled = false;
+}
+
+async function loginCustomer() {
+  const email    = document.getElementById('cust-email').value.trim();
+  const password = document.getElementById('cust-password').value;
+  hideErr('cust-error');
+  if (!email || !password) { showErr('cust-error', 'Please enter email and password.'); return; }
+  const btn = document.getElementById('cust-login-btn');
+  btn.innerHTML = '⏳ Verifying…'; btn.disabled = true;
+  try {
+    const res = await fetch('/api/customer/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      localStorage.setItem('customer_token', data.data.token);
+      localStorage.setItem('customer_user',  JSON.stringify(data.data.user));
+      window.location.href = '/customer';
+    } else {
+      showErr('cust-error', data.message || 'Invalid email or password.');
+    }
+  } catch(e) {
+    showErr('cust-error', 'Connection error. Is the server running?');
+  }
+  btn.innerHTML = 'Access Portal →'; btn.disabled = false;
+}
+
+async function registerCustomer() {
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const phone    = document.getElementById('reg-phone').value.trim();
+  const password = document.getElementById('reg-password').value;
+  hideErr('reg-error');
+  if (!name)     { showErr('reg-error', 'Full name is required.'); return; }
+  if (!email)    { showErr('reg-error', 'Email is required.'); return; }
+  if (!password || password.length < 6) { showErr('reg-error', 'Password must be at least 6 characters.'); return; }
+  const btn = document.getElementById('reg-btn');
+  btn.innerHTML = '⏳ Creating Account…'; btn.disabled = true;
+  try {
+    const res = await fetch('/api/customer/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, phone, password })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      localStorage.setItem('customer_token', data.data.token);
+      localStorage.setItem('customer_user',  JSON.stringify(data.data.user));
+      window.location.href = '/customer';
+    } else {
+      showErr('reg-error', data.message || 'Registration failed.');
+    }
+  } catch(e) {
+    showErr('reg-error', 'Connection error. Is the server running?');
+  }
+  btn.innerHTML = 'Create Account →'; btn.disabled = false;
+}
+
+// Allow Enter key submission
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const adminActive = document.getElementById('form-admin').classList.contains('active');
+  const custActive  = document.getElementById('form-customer').classList.contains('active');
+  if (adminActive) loginAdmin();
+  else if (custActive) {
+    const regVisible = document.getElementById('cust-register-form').style.display !== 'none';
+    if (regVisible) registerCustomer(); else loginCustomer();
+  }
+});
+
+// Redirect if already logged in
+if (localStorage.getItem('admin_token'))    window.location.href = '/';
+if (localStorage.getItem('customer_token')) window.location.href = '/customer';
+applyTheme();
+</script>
+
+</body>
+</html>
